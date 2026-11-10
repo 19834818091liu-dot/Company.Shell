@@ -12,25 +12,21 @@ namespace Company.Core.Models
     /// </summary>
     public struct ImageU8C1
     {
+        public IntPtr IntPtr;   // 指针在最前
         public int Width;
         public int Height;
 
-        public IntPtr IntPtr;
-        public ImageU8C1(int width,int height,IntPtr intPtr)
+        public ImageU8C1(IntPtr intPtr, int width, int height)
         {
+            IntPtr = intPtr;
             Width = width;
             Height = height;
-            IntPtr = intPtr;
         }
-        /// <summary>
-        /// 创建一张单通道8位位图
-        /// </summary>
-        /// <param name="width"></param>
-        /// <param name="height"></param>
-        /// <returns></returns>
-        public static ImageU8C1 Create(int width,int height)
+
+        public static ImageU8C1 Create(int width, int height)
         {
-            return new ImageU8C1(width, height, Marshal.AllocHGlobal(width * height));
+            return new ImageU8C1(Marshal.AllocHGlobal(width * height), width, height);
         }
     }
+
 }

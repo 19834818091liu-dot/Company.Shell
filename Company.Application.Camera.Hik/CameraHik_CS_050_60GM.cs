@@ -202,7 +202,7 @@ namespace Company.Application.Camera.Hik
                     IntPtr = Marshal.AllocHGlobal(new IntPtr(Width*Height*1));        //从进程的非托管内存中分配一个内存空间
                 }
                 MemoryHelper.CopyMemory(IntPtr,pData,Width*Height);       //将收到的指针pData拷贝到非托管内存IntPtr中
-                ImageU8C1 = new ImageU8C1(Width,Height,IntPtr);
+                ImageU8C1 = new ImageU8C1(IntPtr, Width, Height);
                 OnGrabbed ?.Invoke(ImageU8C1);     //把图片抛出去，这样UI层就可以绑定了
             }
             catch (Exception ex)

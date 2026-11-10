@@ -3,6 +3,9 @@
 
 namespace Company
 {
+	/// <summary>
+	/// 这里要和c#中的字段顺序保持一致，否则会出现数据错乱，第一个为指针，后面为宽高
+	/// </summary>
 	struct ImageU8C1
 	{
 		uchar* IntPtr;
@@ -15,6 +18,24 @@ namespace Company
 		int Width;
 		int Height;
 	};
+
+	/// <summary>
+	/// ImageU8C1指针转换为opencv的Mat对象
+	/// </summary>
+	/// <param name="img"></param>
+	/// <returns></returns>
+	__declspec(dllexport) cv::Mat ImageU8C1ToMat(const ImageU8C1& img) {
+		return cv::Mat(img.Height, img.Width, CV_8UC1, img.IntPtr);
+	}
+
+	/// <summary>
+	/// ImageU8C3指针转换为opencv的Mat对象
+	/// </summary>
+	/// <param name="img"></param>
+	/// <returns></returns>
+	__declspec(dllexport) cv::Mat ImageU8C3ToMat(const ImageU8C3& img) {
+		return cv::Mat(img.Height, img.Width, CV_8UC3, img.IntPtr);
+	}
 	struct CppRectangle
 	{
 		double X;

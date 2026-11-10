@@ -81,7 +81,7 @@ namespace Company.Application.Camera.Emulation
                     BitmapData data = bitmap.LockBits(new Rectangle(0, 0, bitmap.Width, bitmap.Height), ImageLockMode.ReadWrite, PixelFormat.Format8bppIndexed);
                     MemoryHelper.CopyMemory(intPtr, data.Scan0, Width * Height);
                     bitmap.UnlockBits(data);
-                    ImageU8C1 = new ImageU8C1(Width,Height,intPtr);    //封装
+                    ImageU8C1 = new ImageU8C1(intPtr, Width, Height);    //封装
 
                 }
             }
