@@ -1,4 +1,6 @@
 ﻿using Company.Hardware.Camera.Base;
+using Company.Hardware.ControlCard.Base;
+using Company.Hardware.Light.Base;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,8 +14,10 @@ namespace Company.Application.Share.Init
     /// </summary>
     public interface IHardwareManager
     {
-        ICamera leftCamera { get; set; }
-        ICamera rightCamera { get; set; }
+        ICamera leftCamera { get; }
+        ICamera rightCamera { get; }
+        IControlCard ControlCard { get;}
+        ILight Light { get; }
         bool Initialized { get; set; }
 
         Task<InitResult> InitAsync();

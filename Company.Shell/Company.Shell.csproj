@@ -351,30 +351,54 @@
     </Page>
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="images\Bom\left.bmp">
+    <None Include="images\Bom\left.bmp">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Resource>
-    <Resource Include="images\Bom\right.bmp">
+    </None>
+    <None Include="images\Bom\right.bmp">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Resource>
+    </None>
     <None Include="images\left.bmp">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <Resource Include="images\Mark\left12.bmp" />
-    <Resource Include="images\Mark\left16.bmp" />
-    <Resource Include="images\Mark\left24.bmp" />
-    <Resource Include="images\Mark\left8.bmp" />
-    <Resource Include="images\Mark\right12.bmp" />
-    <Resource Include="images\Mark\right16.bmp" />
-    <Resource Include="images\Mark\right24.bmp" />
-    <Resource Include="images\Mark\right8.bmp" />
+    <None Include="images\Mark\left12.bmp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="images\Mark\left16.bmp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="images\Mark\left24.bmp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="images\Mark\left8.bmp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="images\Mark\right12.bmp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="images\Mark\right16.bmp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="images\Mark\right24.bmp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="images\Mark\right8.bmp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="images\right.bmp">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <Resource Include="images\Silk\left1740.bmp" />
-    <Resource Include="images\Silk\left3.bmp" />
-    <Resource Include="images\Silk\right1740.bmp" />
-    <Resource Include="images\Silk\right3.bmp" />
+    <None Include="images\Silk\left1740.bmp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="images\Silk\left3.bmp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="images\Silk\right1740.bmp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="images\Silk\right3.bmp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <WCFMetadata Include="Connected Services\" />

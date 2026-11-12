@@ -19,7 +19,7 @@ namespace Company.Hardware.ControlCard.Base
         void Close();
 
         IOEntity IOEntity { get; }
-
+        
         float XAxisPosition { get; set; }
         float YAxisPosition { get; set; }
         float ZAxisPosition { get; set; }

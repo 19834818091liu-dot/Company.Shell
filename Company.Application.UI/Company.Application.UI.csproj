@@ -242,6 +242,7 @@
       <DependentUpon>CameraBox.xaml</DependentUpon>
     </Compile>
     <Compile Include="Converters\BooleanToColorConverter.cs" />
+    <Compile Include="Converters\CppPointToStringConverter.cs" />
     <Compile Include="Converters\RoleToVisibilityConverter.cs" />
     <Compile Include="Extensions\RectEventArgsExtension.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

@@ -1,0 +1,352 @@
+﻿<UserControl
+    x:Class="Company.Application.Config.Views.ConfigMarkView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:Company.Application.Config.Views"
+    xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+    xmlns:prism="http://prismlibrary.com/"
+    xmlns:controls="clr-namespace:Company.Application.UI.Controls;assembly=Company.Application.UI"
+    xmlns:controlcard="clr-namespace:Company.Hardware.ControlCard.Base;assembly=Company.Hardware.ControlCard.Base"
+    xmlns:vm="clr-namespace:Company.Application.Config.ViewModels"
+    xmlns:core="clr-namespace:Company.Core.Models;assembly=Company.Core"
+    xmlns:camerabase="clr-namespace:Company.Hardware.Camera.Base;assembly=Company.Hardware.Camera.Base"
+    xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+    d:DataContext="{d:DesignInstance vm:ConfigMarkViewModel}"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    d:DesignHeight="1000"
+    d:DesignWidth="1800"
+    Background="Transparent"
+    mc:Ignorable="d">
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="Loaded">
+            <i:InvokeCommandAction Command="{Binding LoadedCommand}" />
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition />
+            <ColumnDefinition Width="400" />
+        </Grid.ColumnDefinitions>
+        <!--  left  -->
+        <Grid Grid.Column="0" Margin="8" Background="White">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="45" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <Border Background="#F5F5F5">
+                <TextBlock Margin="15,0" VerticalAlignment="Center" Text="左相机ROI参数" />
+            </Border>
+            <Border Grid.Row="1" Margin="15">
+                <ItemsControl Margin="8" ItemsSource="{Binding CalibrationManager.LeftCppParameters}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border
+                                Margin="0,0,0,10"
+                                Background="#F6F6F6"
+                                BorderBrush="#DFDFDF"
+                                BorderThickness="1">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition />
+                                        <RowDefinition />
+                                        <RowDefinition />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition />
+                                    </Grid.ColumnDefinitions>
+                                    <Border
+                                        Grid.Row="0"
+                                        Grid.Column="0"
+                                        Margin="8"
+                                        Padding="8"
+                                        BorderBrush="Gray"
+                                        BorderThickness="0,0,1,0">
+                                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="24">
+                                            <Run Text="{Binding TapeWidth}" />
+                                            <Run Text="mm" />
+                                        </TextBlock>
+                                    </Border>
+                                    <Grid Grid.Row="0" Grid.Column="1" Margin="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120" />
+                                            <ColumnDefinition />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition />
+                                            <RowDefinition />
+                                            <RowDefinition />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock
+                                            Grid.Row="0"
+                                            Grid.Column="0"
+                                            Margin="0,15"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Text="MARK坐标" />
+                                        <StackPanel
+                                            Grid.Row="0"
+                                            Grid.Column="1"
+                                            Grid.ColumnSpan="3"
+                                            VerticalAlignment="Center"
+                                            Orientation="Horizontal">
+                                            <TextBlock Text="(" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Mark.X}" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Mark.Y}" />
+                                            <TextBlock Text=") 半径:" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Mark.Radius}" />
+                                            <TextBlock Text=" 搜索半径:" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding SearchRadius}" />
+                                        </StackPanel>
+                                        <TextBlock
+                                            Grid.Row="1"
+                                            Grid.Column="0"
+                                            Margin="0,15"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Text="齿轮孔区域" />
+                                        <StackPanel
+                                            Grid.Row="1"
+                                            Grid.Column="1"
+                                            Grid.ColumnSpan="4"
+                                            VerticalAlignment="Center"
+                                            Orientation="Horizontal">
+                                            <TextBlock Text="(" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Circle.X}" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Circle.Y}" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Circle.Width, StringFormat=F2}" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Circle.Height}" />
+                                            <TextBlock Text=")" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding X1}" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding X2}" />
+                                        </StackPanel>
+                                        <TextBlock
+                                            Grid.Row="2"
+                                            Grid.Column="0"
+                                            Margin="0,15"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Text="元件区域" />
+                                        <StackPanel
+                                            Grid.Row="2"
+                                            Grid.Column="1"
+                                            Grid.ColumnSpan="4"
+                                            VerticalAlignment="Center"
+                                            Orientation="Horizontal">
+                                            <TextBlock Text="(" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Element.X, StringFormat=F2}" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Element.Y}" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Element.Width, StringFormat=F2}" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Element.Height}" />
+                                            <TextBlock Text=")" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+        </Grid>
+        <!--  right  -->
+        <Grid Grid.Column="1" Margin="8" Background="White">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="45" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <Border Background="#F5F5F5">
+                <TextBlock Margin="15,0" VerticalAlignment="Center" Text="右相机ROI参数" />
+            </Border>
+            <Border Grid.Row="1" Margin="15">
+                <ItemsControl Margin="8" ItemsSource="{Binding CalibrationManager.RightCppParameters}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border
+                                Margin="0,0,0,10"
+                                Background="#F6F6F6"
+                                BorderBrush="#DFDFDF"
+                                BorderThickness="1">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition />
+                                        <RowDefinition />
+                                        <RowDefinition />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition />
+                                    </Grid.ColumnDefinitions>
+                                    <Border
+                                        Grid.Row="0"
+                                        Grid.Column="0"
+                                        Margin="8"
+                                        Padding="8"
+                                        BorderBrush="Gray"
+                                        BorderThickness="0,0,1,0">
+                                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="24">
+                                            <Run Text="{Binding TapeWidth}" />
+                                            <Run Text="mm" />
+                                        </TextBlock>
+                                    </Border>
+                                    <Grid Grid.Row="0" Grid.Column="1" Margin="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120" />
+                                            <ColumnDefinition />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition />
+                                            <RowDefinition />
+                                            <RowDefinition />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock
+                                            Grid.Row="0"
+                                            Grid.Column="0"
+                                            Margin="0,15"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Text="MARK坐标" />
+                                        <StackPanel
+                                            Grid.Row="0"
+                                            Grid.Column="1"
+                                            Grid.ColumnSpan="3"
+                                            VerticalAlignment="Center"
+                                            Orientation="Horizontal">
+                                            <TextBlock Text="(" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Mark.X}" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Mark.Y}" />
+                                            <TextBlock Text=") 半径:" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Mark.Radius}" />
+                                            <TextBlock Text=" 搜索半径:" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding SearchRadius}" />
+                                        </StackPanel>
+                                        <TextBlock
+                                            Grid.Row="1"
+                                            Grid.Column="0"
+                                            Margin="0,15"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Text="齿轮孔区域" />
+                                        <StackPanel
+                                            Grid.Row="1"
+                                            Grid.Column="1"
+                                            Grid.ColumnSpan="4"
+                                            VerticalAlignment="Center"
+                                            Orientation="Horizontal">
+                                            <TextBlock Text="(" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Circle.X, StringFormat=F2}" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Circle.Y}" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Circle.Width, StringFormat=F2}" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Circle.Height}" />
+                                            <TextBlock Text=")" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding X1}" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding X2}" />
+                                        </StackPanel>
+                                        <TextBlock
+                                            Grid.Row="2"
+                                            Grid.Column="0"
+                                            Margin="0,15"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Text="元件区域" />
+                                        <StackPanel
+                                            Grid.Row="2"
+                                            Grid.Column="1"
+                                            Grid.ColumnSpan="4"
+                                            VerticalAlignment="Center"
+                                            Orientation="Horizontal">
+                                            <TextBlock Text="(" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Element.X}" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Element.Y}" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Element.Width, StringFormat=F2}" />
+                                            <TextBox Margin="0,0,10,0" Text="{Binding Element.Height}" />
+                                            <TextBlock Text=")" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+        </Grid>
+        <!--  process  -->
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="auto" />
+                <RowDefinition Height="auto" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <Button
+                Height="50"
+                Margin="8"
+                Content="开始搜索MARK点"
+                FontSize="18"
+                Command="{Binding FindMarkCommad}" />
+            <ItemsControl Grid.Row="1" Margin="8" ItemsSource="{Binding CalibrationManager.ProcessEntities}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border
+                            Height="auto"
+                            Margin="0,0,0,10"
+                            Padding="8"
+                            Background="#F5F5F5"
+                            BorderThickness="1"
+                            BorderBrush="#DFDFDF">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition />
+                                    <ColumnDefinition Width="auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition />
+                                    <RowDefinition />
+                                </Grid.RowDefinitions>
+                                <TextBlock
+                                    Grid.Row="0"
+                                    Grid.Column="0"
+                                    Margin="5,0"
+                                    VerticalAlignment="Bottom"
+                                    TextWrapping="Wrap"
+                                    FontSize="18">
+                                    <Run Text="{Binding Content}" />
+                                    <Run Text="{Binding Seconds}" />
+                                    <Run Text="s" />
+                                </TextBlock>
+                                <mah:MetroProgressBar
+                                    Grid.Row="1"
+                                    Grid.Column="0"
+                                    Height="1"
+                                    Margin="5"
+                                    Foreground="Green"
+                                    Style="{StaticResource MahApps.Styles.MetroProgressBar}"
+                                    Value="{Binding Percent}" />
+                                <TextBlock
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Margin="5"
+                                    VerticalAlignment="Center"
+                                    FontSize="12">
+                                    <Run Text="{Binding Percent, StringFormat={}{0:F2}}" />
+                                    <Run Text="%" />
+                                </TextBlock>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button
+                Grid.Row="2"
+                Height="50"
+                Margin="8"
+                VerticalAlignment="Top"
+                Content="保存"
+                FontSize="18"
+                Visibility="{Binding CalibrationManager.Visibility}"
+                Command="{Binding SaveCommand}" />
+        </Grid>
+    </Grid>
+</UserControl>

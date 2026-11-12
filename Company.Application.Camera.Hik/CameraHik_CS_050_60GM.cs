@@ -268,5 +268,10 @@ namespace Company.Application.Camera.Hik
                 }        
                 return r;
         }
+
+        public bool Load(string filename)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

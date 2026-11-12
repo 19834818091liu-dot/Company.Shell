@@ -282,6 +282,10 @@
       <Project>{43DC9A92-1118-4AD9-983D-B4205E6EC725}</Project>
       <Name>Company.Hardware.ControlCard.Base</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Company.Hardware.Light.Base\Company.Hardware.Light.Base.csproj">
+      <Project>{7CFF8F87-D1CA-4D3C-8BAC-5C7BB2407146}</Project>
+      <Name>Company.Hardware.Light.Base</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Company.Logger\Company.Logger.csproj">
       <Project>{345ca97e-cd13-4844-a98d-a25d760096ad}</Project>
       <Name>Company.Logger</Name>

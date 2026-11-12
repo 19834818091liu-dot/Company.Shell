@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
+using static Company.Core.Models.CppStruct;
 
 namespace Company.Application.UI.Extensions
 {
@@ -72,6 +73,14 @@ namespace Company.Application.UI.Extensions
                 rect3.Height = Math.Round(rect3.Height);
                 return rect3;
             }
+        }
+        public static bool IsRect(this CppRectangle CppRectangle)
+        {
+            if(CppRectangle.Width >0 && CppRectangle.Height > 0)
+            {
+                return true;
+            }
+            return false;
         }
     }
 }

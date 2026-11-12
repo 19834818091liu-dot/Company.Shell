@@ -1,6 +1,7 @@
 ﻿using Company.Application.Share.Config;
 using Company.Hardware.Camera.Base;
 using Company.Hardware.ControlCard.Base;
+using Company.Hardware.Light.Base;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -48,6 +49,9 @@ namespace Company.Application.Config.Models
 
         public CalibrationParameter CalibrationParameter { get; set; } = new CalibrationParameter();    //左右棘轮轴标定参数
 
-        
+        //反序列化旧 JSON 时，JSON 里没有 LightConfig 字段，它保持 null;
+        //序列化时，null 属性被 Json.NET 忽略，所以 JSON 里看不到 LightConfig。
+        public LightConfig LightConfig  { get; set; } = new LightConfig();    //这里必须初始化new
+
     }
 }

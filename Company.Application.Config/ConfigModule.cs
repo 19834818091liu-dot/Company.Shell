@@ -30,6 +30,8 @@ namespace Company.Application.Config
             containerRegistry.RegisterForNavigation<ConfigUserView>();   //用户配置界面
             containerRegistry.RegisterForNavigation<ConfigSoftwareView>(); //软件配置界面
             containerRegistry.RegisterForNavigation<CameraCalibrationView>();    //相机标定界面
+            containerRegistry.RegisterForNavigation<ConfigMarkView>();          //MARK界面
+            containerRegistry.RegisterForNavigation<AxisCalibrationView>();      //轴标定界面
         }
     }
 }

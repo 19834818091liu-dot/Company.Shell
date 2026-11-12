@@ -117,6 +117,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Config\CalibrationParameter.cs" />
+    <Compile Include="Config\CppParameterEntity.cs" />
     <Compile Include="Config\ICalibrationManager.cs" />
     <Compile Include="Config\ISystemConfigManager.cs" />
     <Compile Include="Config\KnifeAxisParameter.cs" />
@@ -126,6 +127,7 @@
     <Compile Include="Config\XAxisParameter.cs" />
     <Compile Include="Config\YAxisParameter.cs" />
     <Compile Include="Config\ZAxisParameter.cs" />
+    <Compile Include="Enums\PointType.cs" />
     <Compile Include="Init\IHardwareManager.cs" />
     <Compile Include="Init\InitResult.cs" />
     <Compile Include="Login\ISession.cs" />
@@ -157,6 +159,10 @@
     <ProjectReference Include="..\Company.Hardware.ControlCard.Base\Company.Hardware.ControlCard.Base.csproj">
       <Project>{43DC9A92-1118-4AD9-983D-B4205E6EC725}</Project>
       <Name>Company.Hardware.ControlCard.Base</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Company.Hardware.Light.Base\Company.Hardware.Light.Base.csproj">
+      <Project>{7CFF8F87-D1CA-4D3C-8BAC-5C7BB2407146}</Project>
+      <Name>Company.Hardware.Light.Base</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

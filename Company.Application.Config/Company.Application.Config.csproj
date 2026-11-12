@@ -258,12 +258,17 @@
     </Compile>
     <Compile Include="Services\CalibrationManager.cs" />
     <Compile Include="Services\SystemConfigManager.cs" />
+    <Compile Include="ViewModels\AxisCalibrationViewModel.cs" />
     <Compile Include="ViewModels\CameraCalibrationViewModel.cs" />
     <Compile Include="ViewModels\ConfigAxisViewModel.cs" />
     <Compile Include="ViewModels\ConfigIOViewModel.cs" />
+    <Compile Include="ViewModels\ConfigMarkViewModel.cs" />
     <Compile Include="ViewModels\ConfigSoftwareViewModel.cs" />
     <Compile Include="ViewModels\ConfigUserViewModel.cs" />
     <Compile Include="ViewModels\ConfigViewModel.cs" />
+    <Compile Include="Views\AxisCalibrationView.xaml.cs">
+      <DependentUpon>AxisCalibrationView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\CameraCalibrationView.xaml.cs">
       <DependentUpon>CameraCalibrationView.xaml</DependentUpon>
     </Compile>
@@ -272,6 +277,9 @@
     </Compile>
     <Compile Include="Views\ConfigIOView.xaml.cs">
       <DependentUpon>ConfigIOView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\ConfigMarkView.xaml.cs">
+      <DependentUpon>ConfigMarkView.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\ConfigSoftwareView.xaml.cs">
       <DependentUpon>ConfigSoftwareView.xaml</DependentUpon>
@@ -322,9 +330,21 @@
       <Project>{43dc9a92-1118-4ad9-983d-b4205e6ec725}</Project>
       <Name>Company.Hardware.ControlCard.Base</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Company.Hardware.Light.Base\Company.Hardware.Light.Base.csproj">
+      <Project>{7CFF8F87-D1CA-4D3C-8BAC-5C7BB2407146}</Project>
+      <Name>Company.Hardware.Light.Base</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Company.Logger\Company.Logger.csproj">
+      <Project>{345CA97E-CD13-4844-A98D-A25D760096AD}</Project>
+      <Name>Company.Logger</Name>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup />
   <ItemGroup>
+    <Page Include="Views\AxisCalibrationView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\CameraCalibrationView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -334,6 +354,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\ConfigIOView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\ConfigMarkView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

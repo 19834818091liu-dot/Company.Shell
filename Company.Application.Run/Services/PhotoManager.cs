@@ -64,5 +64,25 @@ namespace Company.Application.Run.Services
                     break;
             }
         }
+        /// <summary>
+        /// 界面上显示三通道图像，三通道图像是彩色图像，可以在界面上进行标记
+        /// </summary>
+        /// <param name="photo"></param>
+        /// <param name="cameraType"></param>
+        /// <exception cref="NotImplementedException"></exception>
+        public void ShowImageU8C3(ImageU8C3 photo, CameraType cameraType)
+        {
+            switch (cameraType)
+            {
+                case CameraType.left:
+                    LeftPhoto.WritePixels(photo,0,0);
+                    break;
+                case CameraType.right:
+                    RightPhoto.WritePixels(photo,0,0);
+                    break;
+                default:
+                    break;
+            }
+        }
     }
 }

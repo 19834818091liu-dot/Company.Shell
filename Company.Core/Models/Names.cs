@@ -21,7 +21,7 @@ namespace Company.Core.Models
         public const string CameraEmulationModule = "CameraEmulationModule";
         public const string ControlCardZmotionModule = "ControlCardZmotionModule";
         public const string ControlCardEmulationModule = "ControlCardEmulationModule";
-
+        public const string LightEmulationModule = "LightEmulationModule";
         //页面名称
         public const string LoginView = "LoginView";
         public const string InitView = "InitView";

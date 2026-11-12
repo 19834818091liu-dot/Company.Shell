@@ -4,6 +4,7 @@ using Company.Core.Config;
 using Company.Core.Enums;
 using Company.Hardware.Camera.Base;
 using Company.Hardware.ControlCard.Base;
+using Company.Hardware.Light.Base;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -36,7 +37,7 @@ namespace Company.Application.Config.Services
 
         public CalibrationParameter CalibrationParameter => SystemConfigModel.CalibrationParameter;
 
-   
+        public LightConfig LightConfig => SystemConfigModel.LightConfig;
 
         public SystemConfigManager(ISystemConfig systemConfig)
         {
@@ -44,7 +45,7 @@ namespace Company.Application.Config.Services
             Load();
         }
         /// <summary>
-        /// 加载
+        /// 加载,进行序列化和反序列化
         /// </summary>
         /// <exception cref="NotImplementedException"></exception>
         private void Load()

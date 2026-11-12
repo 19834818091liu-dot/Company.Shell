@@ -28,7 +28,7 @@ namespace Company.Hardware.Camera.Base
 
         string Message  { get; set; }
         bool Init(CameraConfig cameraConfig);
-
+        bool Load(string filename);
         bool SetExplosureTime(float value);
 
         bool SetGain(float value);

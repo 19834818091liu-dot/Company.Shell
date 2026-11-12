@@ -21,5 +21,7 @@ namespace Company.Application.Share.Config
         Task<double> CalibrateCameraAsync(CameraType cameraType, Rect rect);
        
         ObservableCollection<ProcessEntity> ProcessEntities { get; set; }
+
+
     }
 }

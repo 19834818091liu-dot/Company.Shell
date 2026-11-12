@@ -43,6 +43,12 @@ namespace Company
 		double Width;
 		double Height;
 	};
+	struct CppCircle
+	{
+		double X;
+		double Y;
+		double Radius;
+	};
 	struct CppSetting
 	{
 		/// <summary>
@@ -65,5 +71,63 @@ namespace Company
 		/// 齿轮孔的二值化阈值
 		/// </summary>
 		int threshold_circle;
+	};
+	struct CppParameter
+	{
+		double TapeWidth;
+		/// <summary>
+		/// 搜索矩形
+		/// </summary>
+		double SearchRadius;
+		/// <summary>
+		/// Mark圆的外接圆
+		/// </summary>
+		CppCircle Mark;
+		/// <summary>
+		/// 齿轮孔外接矩形
+		/// </summary>
+		CppRectangle circle;
+		/// <summary>
+		/// 元件孔外接矩形
+		/// </summary>
+		CppRectangle element;
+		int X1;
+		int X2;
+	};
+	struct MarkResult
+	{
+		CppCircle MARK;
+		int X1;
+		int X2;
+		int Success;
+	};
+	struct CppPoint
+	{
+		double X;
+		double Y;
+	};
+	struct PointsResult
+	{
+		CppPoint P0;
+		CppPoint P1;
+		CppPoint P2;
+		CppPoint P3;
+		CppPoint P4;
+		CppPoint P5;
+		CppPoint P6;
+		CppPoint P7;
+		CppPoint P8;
+	};
+	struct CppMatrix
+	{
+		double item1;
+		double item2;
+		double item3;
+		double item4;
+		double item5;
+		double item6;
+		double item7;
+		double item8;
+		double item9;
 	};
 }

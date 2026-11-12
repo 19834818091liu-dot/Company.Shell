@@ -3,6 +3,7 @@ using Company.Application.Share.Init;
 using Company.Application.Share.Models;
 using Company.Hardware.Camera.Base;
 using Company.Hardware.ControlCard.Base;
+using Company.Hardware.Light.Base;
 using Prism.Events;
 using Prism.Ioc;
 using ReactiveUI;
@@ -22,16 +23,18 @@ namespace Company.Application.Initialize.Services
         [Reactive]
         public string Message { get; set; }
 
-        public ICamera leftCamera { get; set; }
+        public ICamera leftCamera { get;  }
 
-        public ICamera rightCamera { get; set; }
-        public IControlCard ControlCard { get; set; }
+        public ICamera rightCamera { get; }
+        public IControlCard ControlCard { get; }
         public ISystemConfigManager SystemConfigManager { get; set; }
 
         private IEventAggregator EventAggregator { get; set; }
+        public ILight Light { get ; set ; }
 
-        public HardwareManager(IControlCard controlCard ,IEventAggregator eventAggregator,ISystemConfigManager systemConfigManager ,IContainerProvider containerProvider)
+        public HardwareManager(ILight light  ,IControlCard controlCard ,IEventAggregator eventAggregator,ISystemConfigManager systemConfigManager ,IContainerProvider containerProvider)
         {
+            Light = light;
             ControlCard = controlCard;
             EventAggregator = eventAggregator;  
              SystemConfigManager = systemConfigManager;
@@ -56,7 +59,8 @@ namespace Company.Application.Initialize.Services
             var leftCameraTask = Task.Run(() => leftCamera.Init(SystemConfigManager.leftCameraConfig));
             var rightCameraTask = Task.Run(() => rightCamera.Init(SystemConfigManager.rightCameraConfig));
             var controlcardTask = Task.Run(() => ControlCard.Init(SystemConfigManager.ControlCardConfig));  //这里是为了模拟控制卡的初始化，实际使用中需要替换为控制卡的初始化方法
-            var tasks =await Task.WhenAll(leftCameraTask, rightCameraTask, controlcardTask);
+            var LightTask = Task.Run(() => Light.Init(SystemConfigManager.LightConfig));
+            var tasks =await Task.WhenAll(leftCameraTask, rightCameraTask, controlcardTask,LightTask);
             bool temp = tasks.All(p => p);   //这里就是为了判断每一个线程是否都为真
             if (temp)
             {
@@ -80,6 +84,10 @@ namespace Company.Application.Initialize.Services
                 if (controlcardTask.Result == false)
                 {
                     msg += "控制卡模块";
+                }
+                if (LightTask.Result == false)
+                {
+                    msg += "光源模块";
                 }
                 result.Message = msg;
                 result.Success = false;

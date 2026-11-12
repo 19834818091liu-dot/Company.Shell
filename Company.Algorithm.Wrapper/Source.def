@@ -1,3 +1,6 @@
 ﻿EXPORTS
 TestGetNumber		 @999
 CameraCalibrate      @1
+FindMark             @2
+Find_Points          @3
+FindMatrix           @4

@@ -92,7 +92,7 @@ namespace Company.Hardware.ControlCard.Emulation
 
         public override bool MoveRelative(AxisType axisType, float distance, CancellationToken? cancellationToken = null)
         {
-            int timeout = Math.Abs((int)(distance * 1000));
+            int timeout = Math.Abs((int)(distance * 100));
             Task.Delay(timeout).Wait();
             UpdateAxis(axisType, distance);
             return true;
@@ -100,7 +100,7 @@ namespace Company.Hardware.ControlCard.Emulation
 
         public override async Task<bool> MoveRelativeAsync(AxisType axisType, float distance, CancellationToken? cancellationToken = null)
         {
-            int timeout = Math.Abs((int)(distance * 1000));
+            int timeout = Math.Abs((int)(distance * 100));
             await Task.Delay(timeout);
             UpdateAxis(axisType, distance);
             return true;

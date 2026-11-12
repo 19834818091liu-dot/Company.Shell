@@ -1,11 +1,13 @@
 ﻿using Company.Hardware.Camera.Base;
 using Company.Hardware.ControlCard.Base;
+using Company.Hardware.Light.Base;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Controls;
+using static Company.Core.Models.CppStruct;
 
 namespace Company.Application.Share.Config
 {
@@ -22,6 +24,8 @@ namespace Company.Application.Share.Config
         CameraConfig rightCameraConfig { get;}
 
         ControlCardConfig ControlCardConfig { get; }
+
+        LightConfig LightConfig { get; }
         XAxisParameter XAxisParameter { get; }
         YAxisParameter YAxisParameter { get; }
 
@@ -31,6 +35,8 @@ namespace Company.Application.Share.Config
         KnifeAxisParameter KnifeAxisParameter { get; }
          TrackAxisParameter TrackAxisParameter { get; }
         CalibrationParameter CalibrationParameter { get; }
+
+
 
     }
 }

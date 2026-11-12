@@ -19,6 +19,7 @@ namespace Company.Application.Initialize
     [ModuleDependency(nameof(Names.CameraEmulationModule))]  //依赖相机仿真模块
     [ModuleDependency(nameof(Names.ControlCardZmotionModule))]  //依赖正运动控制卡模块
     [ModuleDependency(nameof(Names.ControlCardEmulationModule))]  //依赖正运动控制卡仿真模块
+    [ModuleDependency(nameof(Names.LightEmulationModule))]      //依赖光源模块
     public class InitModule : IModule
     {
         public void OnInitialized(IContainerProvider containerProvider)
