@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.SqlTypes;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -112,5 +113,46 @@ namespace Company.Core.Models
             public double item8;
             public double item9;
         }
+        /// <summary>
+        /// 检测图片返回结果
+        /// </summary>
+        public struct PrepareResult
+        {
+            public CppRectangle Element1;
+            public CppRectangle Element2;
+            public CppCircle Circle1;
+            public CppCircle Circle2;
+            //元件孔的类型:圆孔或者方孔。是否为矩形，0为圆孔，1为方孔
+            public int IsRect;
+        }
+        /// <summary>
+        /// 检空返回结果
+        /// </summary>
+        public struct EmptyResult
+        {
+            /// <summary>
+            /// 元件1外框
+            /// </summary>
+            public CppRectangle Element1;
+            public CppRectangle Element2;
+            /// <summary>
+            /// 元件1自身尺寸
+            /// </summary>
+            public CppRectangle InnerBox;
+            /// <summary>
+            /// 0 = 无料，1=黑带有料，2=白带有料，透明带不需要检空
+            /// </summary>
+            public int Result;
+        }
+
+        /// <summary>
+        /// 表示元件的内框和外框区域坐标
+        /// </summary>
+        public struct ElementResult
+        {
+           public CppRectangle InnerBox;
+           public CppRectangle OuterBox;
+        };
+
     }
 }

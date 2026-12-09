@@ -65,7 +65,7 @@ namespace Company.Hardware.ControlCard.Emulation
 
         public override bool MoveAbsolute(AxisType axisType, float distance, CancellationToken? cancellationToken = null)
         {
-            int timeout = Math.Abs((int)(distance*1000));
+            int timeout = Math.Abs((int)(distance*100));
             Task.Delay(timeout).Wait();
             UpdateAxis(axisType,distance,true);
             return true;

@@ -130,4 +130,43 @@ namespace Company
 		double item8;
 		double item9;
 	};
+	/// <summary>
+		/// 检测图片返回结果
+		/// </summary>
+	struct PrepareResult
+	{
+		CppRectangle Element1;
+		CppRectangle Element2;
+		CppCircle Circle1;
+		CppCircle Circle2;
+		//元件孔的类型:圆孔或者方孔。是否为矩形，0为圆孔，1为方孔
+		int IsRect;
+	};
+	/// <summary>
+	   /// 检空返回结果
+	   /// </summary>
+	struct EmptyResult
+	{
+		/// <summary>
+		/// 元件1外框
+		/// </summary>
+		CppRectangle Element1;
+		CppRectangle Element2;
+		/// <summary>
+		/// 元件1自身尺寸
+		/// </summary>
+		CppRectangle InnerBox;
+		/// <summary>
+		/// 0 = 无料，1=黑带有料，2=白带有料，透明带不需要检空
+		/// </summary>
+		int Result;
+	};
+	/// <summary>
+	/// 表示元件的内框和外框区域坐标
+	/// </summary>
+	struct  ElementResult
+	{
+		CppRectangle InnerBox;
+		CppRectangle OuterBox;
+	};
 }

@@ -16,6 +16,8 @@ namespace Company.DataBase.Sqlite
             
         }
         public DbSet<UserEntity> Users { get; set; }
+        public DbSet<ElementEntity> Elements { get; set; }
+        public DbSet<BomEntity> Boms { get; set; }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {

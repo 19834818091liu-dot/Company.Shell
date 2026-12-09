@@ -1,4 +1,5 @@
 ﻿using Company.Application.Run.Services;
+using Company.Application.Run.Strategies;
 using Company.Application.Run.Views;
 using Company.Application.Share.Run;
 using Company.Core.Models;
@@ -24,6 +25,11 @@ namespace Company.Application.Run
         {
             containerRegistry.RegisterForNavigation<RunView>();
             containerRegistry.RegisterSingleton<IPhotoManager, PhotoManager>();
+            containerRegistry.RegisterSingleton<IRunManager, RunManager>();
+            containerRegistry.RegisterSingleton<IBridgeManager, BridgeManager>();
+            containerRegistry.RegisterSingleton<IConnectorFactory, ConnectorFactory>();
+            
+
         }
     }
 }

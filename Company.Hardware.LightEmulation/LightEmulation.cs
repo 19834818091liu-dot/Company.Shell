@@ -101,7 +101,7 @@ namespace Company.Hardware.LightEmulation
             SetValue(LightDirection.RightDown, value);
         }
 
-        public bool TurnOff(LightDirection lightDirection, byte value)
+        public bool TurnOff(LightDirection lightDirection, byte value = 0)
         {
             return SetValue(lightDirection, value);
         }

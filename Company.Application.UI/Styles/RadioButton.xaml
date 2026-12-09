@@ -24,8 +24,8 @@
                                 Grid.Column="1"
                                 Margin="10,0"
                                 VerticalAlignment="Center"
-                                Foreground="{TemplateBinding Foreground}"
-                                Content="{TemplateBinding Content}" />
+                                Content="{TemplateBinding Content}"
+                                Foreground="{TemplateBinding Foreground}" />
                         </Grid>
                     </Border>
                 </ControlTemplate>
@@ -48,7 +48,10 @@
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
                     <Border Background="Transparent">
-                        <ContentControl VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" Content="{TemplateBinding Content}" />
+                        <ContentControl
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}"
+                            Foreground="{TemplateBinding Foreground}" />
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
@@ -134,7 +137,10 @@
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}">
                         <Grid>
-                            <ContentControl Margin="0,0,10,0" Foreground="{TemplateBinding Foreground}" Content="{TemplateBinding Content}" />
+                            <ContentControl
+                                Margin="0,0,10,0"
+                                Content="{TemplateBinding Content}"
+                                Foreground="{TemplateBinding Foreground}" />
                             <Border
                                 x:Name="border"
                                 Height="1"
@@ -143,6 +149,7 @@
                                 Panel.ZIndex="99" />
                         </Grid>
                     </Border>
+                    <!--  这里触发的是控制模板  -->
                     <ControlTemplate.Triggers>
                         <!--  选中时的背景颜色作用于画横线的border上，高度为1  -->
                         <Trigger Property="IsChecked" Value="True">

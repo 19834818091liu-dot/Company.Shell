@@ -1,0 +1,165 @@
+﻿<UserControl
+    x:Class="Company.Application.Bom.Views.ElementEntityView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:Company.Application.Bom.Views"
+    xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+    xmlns:shareEnums="clr-namespace:Company.Application.Share.Enums;assembly=Company.Application.Share"
+    xmlns:prism="http://prismlibrary.com/"
+    xmlns:controls="clr-namespace:Company.Application.UI.Controls;assembly=Company.Application.UI"
+    xmlns:controlcard="clr-namespace:Company.Hardware.ControlCard.Base;assembly=Company.Hardware.ControlCard.Base"
+    xmlns:vm="clr-namespace:Company.Application.Bom.ViewModels"
+    xmlns:core="clr-namespace:Company.Core.Models;assembly=Company.Core"
+    xmlns:camerabase="clr-namespace:Company.Hardware.Camera.Base;assembly=Company.Hardware.Camera.Base"
+    xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+    d:DataContext="{d:DesignInstance vm:ElementEntityViewModel}"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    Background="Transparent"
+    mc:Ignorable="d">
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="Loaded">
+            <i:InvokeCommandAction Command="{Binding LoadedCommand}" />
+        </i:EventTrigger>
+        <i:EventTrigger EventName="Unloaded">
+            <i:InvokeCommandAction Command="{Binding UnloadedCommand}" />
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
+    <Grid Margin="8" Background="White">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="45" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+        <Border Background="#F5F5F5">
+            <TextBlock Margin="15,0" VerticalAlignment="Center" Text="元件管理" />
+        </Border>
+        <Border Grid.Row="1">
+            <Grid Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="700" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <!--  left camera  -->
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="50" />
+                        <RowDefinition Height="586" />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconModern
+                            Width="30"
+                            Height="30"
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center"
+                            Kind="Camera" />
+                        <TextBlock
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center"
+                            Text="左相机"
+                            FontSize="20"
+                            FontWeight="Bold" />
+                        <TextBlock Margin="25,0" VerticalAlignment="Center">
+                            <Run Text="X轴:" />
+                            <Run Text="{Binding ControlCard.XAxisPosition}" Foreground="Green" />
+                            <Run Text="Y轴:" />
+                            <Run Text="{Binding ControlCard.YAxisPosition}" Foreground="Green" />
+                            <Run Text="Z轴:" />
+                            <Run Text="{Binding ControlCard.ZAxisPosition}" Foreground="Green" />
+                        </TextBlock>
+                    </StackPanel>
+                    <Border Grid.Row="1" Background="{StaticResource Company.Main.Background.Color}">
+                        <Border Background="{StaticResource Border.Cell.Color}">
+                            <controls:CameraBox ImageSource="{Binding LeftBitmap.ImageSource}" IsMouseSelect="True">
+                                <i:Interaction.Triggers>
+                                    <i:EventTrigger EventName="RectChanged">
+                                        <prism:InvokeCommandAction Command="{Binding LeftRectChangedCommand}" />
+                                    </i:EventTrigger>
+                                </i:Interaction.Triggers>
+                            </controls:CameraBox>
+                        </Border>
+                    </Border>
+                    <StackPanel Grid.Row="2" Margin="0,15,0,0">
+                        <StackPanel>
+                            <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
+                                <Rectangle Width="15" />
+                                <TextBlock Width="80" Margin="5" Text="型号" />
+                                <TextBox Width="200" Text="{Binding Current.Model, UpdateSourceTrigger=PropertyChanged}" />
+                                <Rectangle Width="15" />
+                                <TextBlock Width="80" Margin="5" Text="深度" />
+                                <TextBox Width="200" Text="{Binding Current.Deep, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
+                                <Rectangle Width="15" />
+                                <TextBlock Width="80" Margin="5" Text="类型" />
+                                <ComboBox Width="200" ItemsSource="{Binding ElementTypes}" SelectedItem="{Binding ElementType}" />
+                                <Rectangle Width="15" />
+                                <TextBlock Width="80" Margin="5" Text="颜色" />
+                                <ComboBox Width="200" ItemsSource="{Binding TapeColors}" SelectedItem="{Binding TapeColor}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,8" HorizontalAlignment="Left" Orientation="Horizontal">
+                                <Rectangle Width="15" />
+                                <TextBlock
+                                    Width="80"
+                                    Margin="5"
+                                    VerticalAlignment="Center"
+                                    Text="操作" />
+                                <Button
+                                    Width="150"
+                                    Height="45"
+                                    Content="第1步 相机拍照"
+                                    FontSize="16"
+                                    Command="{Binding TakePictureCommand}" />
+                                <Rectangle Width="15" />
+                                <Button
+                                    Width="150"
+                                    Height="45"
+                                    Content="第2步 移动XY轴"
+                                    FontSize="16"
+                                    Command="{Binding MoveXYAxisCommand}" />
+                                <Rectangle Width="15" />
+                                <Button
+                                    Width="150"
+                                    Height="45"
+                                    Content="第3步 添加元件"
+                                    FontSize="16"
+                                    Command="{Binding AddElementCommand}" />
+                                <Rectangle Width="15" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <!--  rihgt area  -->
+                <Grid Grid.Column="2">
+                    <DataGrid
+                        Margin="15"
+                        AutoGenerateColumns="False"
+                        CanUserAddRows="False"
+                        ItemsSource="{Binding DatabaseManager.ElementEntities}">
+                        <!--  按钮在每一行里，datacontext=当前行的元件数据，而datagrid的datacontext才是viewmodel，所以要从ViewModel 上拿DeleteElementCommand  -->
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="序号" Binding="{Binding Id}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="型号" Binding="{Binding Model}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="元件" Binding="{Binding ElementType, Converter={StaticResource Int32ToElementTypeConverter}}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="颜色" Binding="{Binding Color, Converter={StaticResource Int32ToTapeTypeConverter}}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="深度" Binding="{Binding Deep}" IsReadOnly="False" />
+                            <DataGridTemplateColumn Header="操作" IsReadOnly="True">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource Button.Icon.Style}" Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=DataGrid}, Path=DataContext.DeleteElementCommand}" CommandParameter="{Binding}">
+                                            <iconPacks:PackIconPhosphorIcons Kind="BackspaceFill" />
+                                        </Button>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -14,6 +14,7 @@ namespace Company.Core.Models
         public const string InitModule = "InitModule";
         public const string MainModule = "MainModule";
         public const string RunModule = "RunModule";
+        public const string BomModule = "BomModule";
 
         public const string ConfigModule = "ConfigModule";
 
@@ -22,6 +23,7 @@ namespace Company.Core.Models
         public const string ControlCardZmotionModule = "ControlCardZmotionModule";
         public const string ControlCardEmulationModule = "ControlCardEmulationModule";
         public const string LightEmulationModule = "LightEmulationModule";
+        public const string BridgeEmulationModule = "BridgeEmulationModule";
         //页面名称
         public const string LoginView = "LoginView";
         public const string InitView = "InitView";
@@ -32,6 +34,8 @@ namespace Company.Core.Models
         public const string ConfigMarkView = "ConfigMarkView";
         public const string AxisCalibrationView = "AxisCalibrationView";
         public const string BomView = "BomView";
+        public const string BomEntityView = "BomEntityView";
+        public const string ElementEntityView = "ElementEntityView";
 
 
         public const string ConfigAxisView = "ConfigAxisView";
@@ -44,5 +48,6 @@ namespace Company.Core.Models
         public const string ShellRegion = "ShellRegion";
         public const string MainRegion = "MainRegion";
         public const string ConfigRegion = "ConfigRegion";
+        public const string BomRegion = "BomRegion";
     }
 }

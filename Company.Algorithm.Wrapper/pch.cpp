@@ -24,6 +24,22 @@ using namespace std;
 
 
 /// <summary>
+/// 判断外接矩形是不是正方形，使用的是比例容差
+/// </summary>
+/// <param name="rect">外接矩形</param>
+/// <param name="p">比例系数</param>
+/// <returns></returns>
+bool isSquare(const cv::Rect& rect, double p)
+{
+	double side1 = static_cast<double>(rect.width);      //宽
+	double side2 = static_cast<double>(rect.height);     //高
+	double maxLength = max(side1, side2);
+	double tolerance = maxLength * p;//计算比例容差 = 最大边长 * 比例，下面传的比例系数为0.05
+	double diff = fabs(side1 - side2);//宽高的绝对差值
+	return diff <= tolerance;//是否在容差范围内
+}
+
+/// <summary>
 /// 向图片写入文字
 /// </summary>
 /// <param name="src">原图</param>
@@ -365,4 +381,638 @@ CppMatrix FindMatrix(PointsResult image_points, PointsResult world_points)
 		result.item9 = matrix[8];
 	}
 	return result;
+}
+/// <summary>
+/// 分析图像前2个齿轮孔和元件外框的位置
+/// </summary>
+/// <param name="src_image">单通道8位原图</param>
+/// <param name="jpg_image">返回3通道图</param>
+/// <param name="setting">公共参数</param>
+/// <param name="param">当前料带宽度的搜索区域参数</param>
+/// <param name="pixel_mm">当前相机的标定参数</param>
+/// <param name="direction">当前相机安装位置</param>
+/// <returns>返回前2个齿轮孔和元件外框的位置</returns>
+PrepareResult Prepare(const ImageU8C1& src_image, ImageU8C3& jpg_image, CppSetting setting, CppParameter param, double piexl_mm, int direction)
+{
+	Scalar greenColor = Scalar(0, 255, 0);//绿色
+	Scalar redColor = Scalar(0, 0, 255);//红色
+	Scalar blueColor = Scalar(255, 0, 0);//蓝色
+	Scalar whiteColor = Scalar(255, 255, 255);//白色
+	Scalar blackColor = Scalar(0, 0, 0);//黑色
+	Scalar yellowColor = Scalar(255, 255, 0);//黄色
+	PrepareResult result{};//返回结果
+
+	Mat src = ImageU8C1ToMat(src_image).clone();    //单通道原图
+	Mat jpg = ImageU8C1ToMat(src_image).clone(); //三通道原图
+	cvtColor(jpg, jpg, COLOR_GRAY2BGR);           //灰度转换为彩色3通道
+	//先寻找两个齿轮孔
+	//寻找ROI区域图像，这里指的是齿轮孔所在区域，Circle指的是齿轮孔搜索区域
+	Rect roi_circle(param.circle.X, param.circle.Y+setting.OffSetup, param.circle.Width, param.circle.Height-setting.OffSetup);   
+	Mat bmp_circle = src.clone()(roi_circle);   //裁剪出齿轮孔的搜索区域
+	Mat jpg_circle = jpg(roi_circle);         //裁剪出齿轮孔的搜索区域，这里用的是浅拷贝，在jpg_circle上作画相当于在jpg原图上作画
+	rectangle(jpg, roi_circle, yellowColor, 2);//画齿轮孔的搜索区域 
+
+	//图像处理
+	threshold(bmp_circle, bmp_circle, setting.threshold_circle, 255, THRESH_BINARY);//二值化
+	morphologyEx(bmp_circle, bmp_circle, MORPH_OPEN, getStructuringElement(MORPH_RECT, Size(3, 3)));//开运算，去除斑点
+	imwrite("_prepare_morphologyEx.bmp", bmp_circle);    //保存处理后的图像
+	imwrite("_prepare_morphologyEx.jpg", jpg_circle);      //保存处理后的彩色图像
+
+	//寻找轮廓
+	vector<vector<Point>> circle_contours;    //轮廓集合
+	vector<Vec4i> circle_hierachy;              //轮廓层级关系
+	findContours(bmp_circle, circle_contours, circle_hierachy, RETR_LIST, CHAIN_APPROX_SIMPLE, Point(0, 0));
+	drawContours(jpg_circle, circle_contours, -1, greenColor);//画所有轮廓
+	 imwrite("_prepare_drawContours.jpg", jpg_circle);
+	//筛选轮廓，倒着去找
+	for (int i = circle_contours.size() - 1; i >= 0; i--)
+	{
+		if (circle_contours[i].size() < 5)
+			continue;
+		double area_ = contourArea(circle_contours[i]);//齿轮孔轮廓的面积
+		if (area_ < 5000 || area_>20000)
+			continue;
+		Rect outRect = boundingRect(circle_contours[i]);//轮廓外接矩形
+		if (outRect.width >= roi_circle.width * 0.95)
+			continue;
+
+		RotatedRect rect = fitEllipse(circle_contours[i]); //拟合椭圆
+		float w = rect.size.width;              //椭圆的宽度
+		float h = rect.size.height;          
+		Point center = rect.center;             //椭圆的中心点
+		auto area = rect.size.area();           //椭圆的面积
+
+		float circularity = 4 * CV_PI * area / (pow(w + h, 2));//计算圆度，3.14表示正圆
+		if (circularity < 3.0 || area < 9000 || area>20000)
+			continue;
+		//找齿轮孔的话就是圆度判断以及齿轮孔的面积判断
+		//找到的第一个齿轮孔
+		if (result.Circle1.X == 0) 
+		{
+			result.Circle1.X = center.x;
+			result.Circle1.Y = center.y + setting.OffSetup;
+			result.Circle1.Radius = sqrt(area / 3.14);
+			Write(jpg, Point(result.Circle1.X + center.x, result.Circle1.Y),
+				to_string((int)center.x) + "," + to_string((int)center.y) + "," + to_string((int)result.Circle1.Radius));
+		}
+		else 
+		{
+			result.Circle2.X = center.x;
+			result.Circle2.Y = center.y + setting.OffSetup;
+			result.Circle2.Radius = sqrt(area / 3.14);
+			Write(jpg, Point(result.Circle2.X + center.x, result.Circle2.Y),
+				to_string((int)center.x) + "," + to_string((int)center.y) + "," + to_string((int)result.Circle2.Radius));
+			break;
+		}
+	}
+
+
+	//寻找2个元件框
+	Rect roi_element(param.element.X, param.element.Y + setting.OffSetup, param.element.Width, param.element.Height - setting.OffSetup);
+	Mat bmp_element = src.clone()(roi_element);
+	Mat jpg_element = jpg(roi_element);
+	rectangle(jpg, roi_element, yellowColor, 2);//画元件的搜索区域
+
+	//图像处理
+	threshold(bmp_element, bmp_element, setting.threshold_element, 255, THRESH_BINARY);//二值化
+	morphologyEx(bmp_element, bmp_element, MORPH_OPEN, getStructuringElement(MORPH_RECT, Size(3, 3)));//开运算，去除斑点
+	
+	//寻找轮廓
+	vector<vector<Point>> element_contours; //元件轮廓集合
+	vector<vector<Point>> dest_contours;//筛选结果
+	vector<Vec4i> element_hierachy;    //元件轮廓层级关系
+	findContours(bmp_element, element_contours, element_hierachy, RETR_LIST, CHAIN_APPROX_SIMPLE, Point(0, 0));
+	drawContours(jpg_element, element_contours, -1, greenColor);//画所有轮廓
+	imwrite("_prepare_drawContours.jpg", jpg_element);    
+
+	//轮廓筛选
+	for (int i = 0; i < element_contours.size(); i++) 
+	{
+		double area = contourArea(element_contours[i]);//轮廓面积
+		Rect rect = boundingRect(element_contours[i]);//外接矩形
+		if (area < 100 || rect.area() < 500)//排除小面积
+			continue;
+		if (rect.width >= roi_element.width * 0.95)//排除大面积
+			continue;
+		if (rect.width < 25) //最小的元件的像素宽度都不会小于该值
+			continue;
+		dest_contours.push_back(element_contours[i]);//初步筛选结果推入队列
+	}
+	drawContours(jpg_element, dest_contours, -1, redColor);//这里画的是初步筛选过的轮廓图
+	imwrite("_prepare_drawContours.jpg", jpg_element);
+
+	//凸包计算
+	vector<vector<Point>> convexs(dest_contours.size());//筛选结果
+	vector<Rect> rects;
+	for (size_t i = 0; i < dest_contours.size(); i++)
+	{
+		convexHull(dest_contours[i], convexs[i], false, true);
+		Rect rect = boundingRect(convexs[i]);//凸包外接矩形
+		rects.push_back(rect);           //将找到的凸包外接矩形推入队列
+	}
+	//drawContours(jpg_element, convexs, -1, redColor);//画所有凸包
+	
+	//凸包外接矩形筛选
+	vector<Rect> temp_rects;
+	//外层循环选择候选矩形，内层循环判断候选矩形是否被其他矩形包含或与其他矩形相交，如果都没有被包含或相交，则将候选矩形加入最终结果
+	for (int i = 0; i < rects.size(); i++)
+	{
+		bool success = true;
+		Rect temp = rects[i];//凸包外接矩形
+		Point p1(temp.x, temp.y);//凸包外接矩形左上角
+		Point p2(temp.x + temp.width, temp.y + temp.height);//右下角
+		for (int j = 0; j < rects.size(); j++)
+		{
+			Rect item = rects[j];
+			Point p3(item.x, item.y);//凸包外接矩形左上角
+			Point p4(item.x + item.width, item.y + item.height);//右下角
+
+			//去掉内矩形,temp 整个在 item 里 (4 条件全满足)，如果满足条件的话P1、P2相当于内接矩形
+			if (p1.x > p3.x && p1.y > p3.y && p2.x < p4.x && p2.y < p4.y)
+			{
+				success = false;
+				break;
+			}
+			//否则交集
+			else 
+			{
+				//计算交集的边界
+				int left = max(p1.x, p3.x);
+				int right = min(p2.x, p4.x);
+				int top = max(p1.y, p3.y);
+				int bottom = min(p2.y, p4.y);
+				if (left < right && top < bottom) {
+					//说明有交集，设置边界
+					if (temp.area() < item.area()) {
+						success = false;
+						break;
+					}
+				}
+			}
+		}
+		if (success) {
+			temp_rects.push_back(temp);
+		}
+	}
+
+	//排除过分小或过分大的矩形
+	//使用平均值和标准差来确定合理的面积范围
+	//设定阈值[mean -k*stdDev,mean+k*stdDev]，k是常数，通常取1，2，3
+	
+	//计算总面积
+	double totalArea = 0;
+	for (int i = 0; i < temp_rects.size(); i++)
+	{
+		totalArea += temp_rects[i].area();
+	}
+
+	//计算平均面积
+	double meanArea = totalArea / temp_rects.size();
+
+	double variance = 0;          //把所有矩形的离差平方累加起来。 
+	for (const Rect& rect : temp_rects)
+	{
+		double area = rect.area();
+		variance += (area - meanArea) * (area - meanArea);       //(当前矩形的面积-矩形平均面积)开平方再做累加
+	}
+
+	double stdDev = sqrt(variance / temp_rects.size());    //标准差
+	
+	//设定动态阈值(k=1)
+	double k = 1.0;
+	double minArea = meanArea - k * stdDev;     //最小区域
+	double maxArea = meanArea + k * stdDev;
+
+	//过滤矩形:temp_rects 里都是凸包外接矩形(已剔除嵌套/相交)
+	vector<Rect> filteredArray;
+	for (const Rect& rect : temp_rects) {
+		double area = rect.area();
+		if (area >= minArea && area <= maxArea) {
+			filteredArray.push_back(rect);//筛选结果
+		}
+	}
+
+	for (int i = 0; i < temp_rects.size(); i++)
+	{
+		rectangle(jpg_element, temp_rects[i], blueColor, 1);//初筛凸包外接矩形结果
+	}
+	imwrite("_prepare_drawContours.jpg", jpg_element);
+	for (int i = 0; i < filteredArray.size(); i++)
+	{
+		rectangle(jpg_element, filteredArray[i], redColor, 1);//最终结果
+		Write(jpg_element, Point(filteredArray[i].x + filteredArray[i].width / 2 + 10, filteredArray[i].y + filteredArray[i].height / 2), to_string(i));
+	}
+
+	imwrite("_prepare_drawContours.jpg", jpg_element);
+	int size = filteredArray.size();
+	//找元件的话就是圆度判断以及外接矩形近似为正方形
+	//获取结果，也就是获取前两个元件,最终返回结果也只取前两个存进 `Element1 / Element2`,但filteredArray保留了全部信息
+	for (int i = size - 1; i >= 0; i--)
+	{
+		Rect rect = filteredArray[i];
+		if (result.Element1.X == 0) {
+			result.Element1.X = rect.x;
+			result.Element1.Y = rect.y + setting.OffSetup;
+			result.Element1.Width = rect.width;
+			result.Element1.Height = rect.height;
+			circle(jpg, Point(param.element.X + result.Element1.X + result.Element1.Width / 2, result.Element1.Y + result.Element1.Height / 2), 5, redColor, -1);//画点
+		}
+		else 
+		{
+			result.Element2.X = rect.x;
+			result.Element2.Y = rect.y + setting.OffSetup;
+			result.Element2.Width = rect.width;
+			result.Element2.Height = rect.height;
+			RotatedRect rotatedRect = fitEllipse(convexs[i]);   //拟合椭圆，圆度判断 
+			float w = rotatedRect.size.width;
+			float h = rotatedRect.size.height;
+			Point center = rotatedRect.center;
+			auto area = rotatedRect.size.area();
+			float circularity = 4 * CV_PI * area / (pow(w + h, 2));//计算圆度，3.14表示正圆
+			//判断元件孔是圆形还是矩形，如果圆度大于3.0且外接矩形近似为正方形，则认为是圆形，否则认为是矩形
+			if (circularity > 3.0 && isSquare(rect, 0.05))
+			{
+				result.IsRect = 0;//元件孔是圆形
+			}
+			else 
+			{
+				result.IsRect = 1;//元件孔是矩形
+			}
+			break;
+		}
+	}
+
+	//画元件外接矩形结果
+	for (int i = 0; i < filteredArray.size(); i++)
+	{
+		Rect r = filteredArray[i];
+		Write(jpg, Point(src_image.Width/2, filteredArray[i].y + +setting.OffSetup), to_string(r.x) + "," + to_string(r.y) + "," + to_string(r.width) + "," + to_string(r.height));
+	}
+	
+
+
+	Point p1(param.circle.X + result.Circle1.X, result.Circle1.Y);             //第一个齿轮孔的中心点
+	Point p2(param.circle.X + result.Circle2.X, result.Circle2.Y);             
+	circle(jpg, p1, result.Circle1.Radius, redColor, 2);//画圆
+	circle(jpg, p2, result.Circle2.Radius, redColor, 2);//画圆
+	circle(jpg, p1, 5, redColor, -1);//画点
+	circle(jpg, p2, 5, redColor, -1);//画点
+
+	imwrite("_prepare_end.jpg", jpg);
+	memcpy(jpg_image.IntPtr, jpg.data, jpg.total() * jpg.elemSize());//将jpg复制到jpg_image，可以显示到UI上
+
+	return result;
+}
+/// <summary>
+/// 根据指定元件区域寻找内框和外框区域，得到的结果是像素坐标
+/// </summary>
+/// <param name="src_image"></param>
+/// <param name="jpg_image"></param>
+/// <param name="setting"></param>
+/// <param name="param"></param>
+/// <param name="cppRect"></param>
+/// <param name="direction"></param>
+/// <returns></returns>
+ElementResult FindElement(const ImageU8C1& src_image, ImageU8C3& jpg_image, CppSetting setting, CppParameter param, CppRectangle cppRect, int direction)
+{
+	Scalar greenColor = Scalar(0, 255, 0);//绿色
+	Scalar redColor = Scalar(0, 0, 255);//红色
+	Scalar blueColor = Scalar(255, 0, 0);//蓝色
+	Scalar whiteColor = Scalar(255, 255, 255);//白色
+	Scalar blackColor = Scalar(0, 0, 0);//黑色
+	Scalar yellowColor = Scalar(255, 255, 0);//黄色
+	ElementResult result{};
+	Mat src = ImageU8C1ToMat(src_image).clone();
+	Mat jpg = ImageU8C1ToMat(src_image).clone();
+	cvtColor(jpg, jpg, COLOR_GRAY2BGR);
+
+	//寻找1个元件,根据cppRect对象
+	Rect roi_element(param.element.X, param.element.Y + setting.OffSetup, param.element.Width, param.element.Height - setting.OffSetup);
+	Mat bmp_element = src.clone()(roi_element);
+	Mat jpg_element = jpg(roi_element);
+	rectangle(jpg, roi_element, yellowColor, 2);//画元件的搜索区域
+
+	//图像处理
+	threshold(bmp_element, bmp_element, setting.threshold_element, 255, THRESH_BINARY);//二值化
+	morphologyEx(bmp_element, bmp_element, MORPH_OPEN, getStructuringElement(MORPH_RECT, Size(3, 3)));//开运算，去除斑点
+
+	//寻找轮廓
+	vector<vector<Point>> element_contours;
+	vector<vector<Point>> dest_contours;//筛选结果
+	vector<Vec4i> element_hierachy;
+	findContours(bmp_element, element_contours, element_hierachy, RETR_LIST, CHAIN_APPROX_SIMPLE, Point(0, 0));
+	drawContours(jpg_element, element_contours, -1, greenColor);//画所有轮廓
+	imwrite("_prepare_drawContours.jpg", jpg_element);
+
+	//轮廓筛选
+	for (int i = 0; i < element_contours.size(); i++)
+	{
+		double area = contourArea(element_contours[i]);//轮廓面积
+		Rect rect = boundingRect(element_contours[i]);//外接矩形
+		if (area < 100 || rect.area() < 500)//排除小面积
+			continue;
+		if (rect.width >= roi_element.width * 0.95)//排除大面积
+			continue;
+		if (rect.width < 25) //最小的元件的像素宽度都不会小于该值
+			continue;
+		dest_contours.push_back(element_contours[i]);//初步筛选结果
+	}
+
+	//寻找与cppRect最接近的元件位置
+	int index = -1;
+	int min = src_image.Height;
+	Point cppRect_center(cppRect.X + cppRect.Width / 2, cppRect.Y + cppRect.Height / 2);
+	double cppRectArea = cppRect.Width * cppRect.Height;
+	for (int i = dest_contours.size() - 1; i >= 0; i--)
+	{
+		vector<Point> convex;//凸包
+		convexHull(dest_contours[i], convex, false, true);//轮廓凸包
+		Rect rect = boundingRect(convex);//凸包外接矩形
+		rect.y += setting.OffSetup;//补偿y方向偏移量
+		Point rect_center(rect.x + rect.width / 2, rect.y + rect.height / 2);
+		double rect_area = rect.area();
+		double percent = abs(rect_area - cppRectArea) / cppRectArea;
+		if (percent > 0.1)
+			continue;
+		if (abs(rect_center.y - cppRect_center.y) < min)
+		{
+			min = abs(rect_center.y - cppRect_center.y);
+			index = i;
+		}
+	}
+
+	if (index >= 0)
+	{
+		vector<Point> convex;//凸包
+		convexHull(dest_contours[index], convex, false, true);
+		Rect outerBox = boundingRect(convex);//元件外框 
+		result.OuterBox.X = outerBox.x + param.element.X;
+		result.OuterBox.Y = outerBox.y;
+		result.OuterBox.Width = outerBox.width;
+		result.OuterBox.Height = outerBox.height;
+		rectangle(jpg_element, outerBox, redColor, 2);//画元件外框
+
+		//下一步，在元件外框中寻找元件本身的矩形
+		Rect roi_inner(result.OuterBox.X, result.OuterBox.Y + setting.OffSetup, result.OuterBox.Width, result.OuterBox.Height);
+		Mat mat_inner = src.clone()(roi_inner);
+		Mat jpg_inner = jpg(roi_inner);
+
+		//图像处理
+		threshold(mat_inner, mat_inner, 0, 255, THRESH_BINARY_INV | THRESH_OTSU);//自动阈值反二值化
+		morphologyEx(mat_inner, mat_inner, MORPH_OPEN, getStructuringElement(MORPH_RECT, Size(3, 3)));//开运算，去除斑点
+		rectangle(mat_inner, Rect(0, 0, roi_inner.width, roi_inner.height), blackColor, 3);//画黑色外框
+		imwrite("_find_element_inner.bmp", mat_inner);
+		imwrite("_find_element_inner.jpg", jpg_inner);
+		findContours(mat_inner, element_contours, element_hierachy, RETR_LIST, CHAIN_APPROX_SIMPLE, Point(0, 0));
+
+		//寻找最大轮廓
+		int location = -1;
+		int maxArea = 0;
+		for (int i = 0; i < element_contours.size(); i++)
+		{
+			double temp = contourArea(element_contours[i]);
+			if (temp > maxArea) {
+				maxArea = temp;
+				location = i;
+			}
+		}
+
+		if (location >= 0)
+		{
+			vector<Point> convext_inner;//凸包
+			convexHull(element_contours[location], convext_inner, false, true);
+			Rect innerBox = boundingRect(convext_inner);//元件框 
+			rectangle(jpg_inner, innerBox, redColor, 2);//画元件框
+			Point center(innerBox.x + innerBox.width / 2, innerBox.y + innerBox.height / 2);
+			circle(jpg_inner, center, 1, redColor, -1);//画中心点
+			result.InnerBox.X = innerBox.x + roi_inner.x;
+			result.InnerBox.Y = innerBox.y + roi_inner.y;
+			result.InnerBox.Width = innerBox.width;
+			result.InnerBox.Height = innerBox.height;
+		}
+
+	}
+
+	imwrite("_find_element_end.jpg", jpg);
+	memcpy(jpg_image.IntPtr, jpg.data, jpg.total() * jpg.elemSize());//将jpg复制到jpg_image，可以显示到UI上
+
+	return result;
+}
+CppPoint FindMove(CppMatrix matrix, CppPoint src_point)
+{
+	CppPoint result{};
+	vector<double> points;
+	points.push_back(matrix.item1);
+	points.push_back(matrix.item2);
+	points.push_back(matrix.item3);
+	points.push_back(matrix.item4);
+	points.push_back(matrix.item5);
+	points.push_back(matrix.item6);
+	points.push_back(matrix.item7);
+	points.push_back(matrix.item8);
+	points.push_back(matrix.item9);
+	Mat mat(3, 3, CV_64F, Scalar(0));
+	for (int i = 0; i < 3; i++)
+	{
+		for (int j = 0; j < 3; j++)
+		{
+			mat.at<double>(i, j) = points[i * 3 + j];
+		}
+	}
+	//定义要转换的像素坐标
+	Point2f pixelPoint(src_point.X, src_point.Y);
+	vector<Point2f> pixelPoints = { pixelPoint };
+	//将像素坐标转换为世界坐标
+	vector<Point2f> worldPoints;
+	perspectiveTransform(pixelPoints, worldPoints, mat);
+	if (worldPoints.size() == 1) {
+		result.X = worldPoints[0].x;
+		result.Y = worldPoints[0].y;
+	}
+	return result;
+}
+int FindStop(const ImageU8C1& src_image, ImageU8C3& jpg_image, CppSetting setting, CppParameter param, int direction)
+{
+	int offset = 500;
+	Scalar greenColor = Scalar(0, 255, 0);//绿色
+	Scalar redColor = Scalar(0, 0, 255);//红色
+	Scalar blueColor = Scalar(255, 0, 0);//蓝色
+	Scalar whiteColor = Scalar(255, 255, 255);//白色
+	Scalar blackColor = Scalar(0, 0, 0);//黑色
+	Scalar yellowColor = Scalar(255, 255, 0);//黄色
+	//寻找ROI区域图像，(x,y,width,height)
+	Rect roi(
+		param.X1 + param.Mark.Radius / 2,
+		param.Mark.Y,
+		param.X2 - param.X1 - param.Mark.Radius,
+		src_image.Height - param.Mark.Y - offset);
+	try
+	{
+		Mat src = ImageU8C1ToMat(src_image).clone();      //把 C# 传过来的裸指针包成 Mat 头
+		Mat jpg = ImageU8C1ToMat(src_image).clone();      //同一张图的两次拷贝
+		cvtColor(jpg, jpg, COLOR_GRAY2BGR);          //让显示图变成三通道，上面的src是计算图，依然为单通道
+		rectangle(jpg, roi, redColor, 2);
+		Mat bmp = src(roi);       //在ROI区域中寻找
+        Mat jpg_ = jpg(roi);
+		threshold(bmp, bmp, 0, 255, THRESH_BINARY_INV | THRESH_OTSU);
+		memcpy(jpg_image.IntPtr, jpg.data, jpg.total() * jpg.elemSize());
+		int result = countNonZero(bmp);            //统计非零像素点的数量
+        return result;
+	}
+	catch (Exception ex)
+	{
+
+	}
+	return 0;
+}
+/// <summary>
+/// 方孔检空
+/// </summary>
+/// <param name="src_image"></param>
+/// <param name="jpg_image"></param>
+/// <param name="cppSetting"></param>
+/// <param name="param"></param>
+/// <param name="cppRect">目标元件的参照外框，c#代码中使用的是Element1(也就是靠近Mark点的元件)</param>
+/// <param name="direction"></param>
+/// <returns></returns>
+EmptyResult FindEmptyRect(const ImageU8C1& src_image, ImageU8C3& jpg_image, CppSetting cppSetting, CppParameter param, CppRectangle cppRect, int direction)
+{
+	Scalar greenColor = Scalar(0, 255, 0);//绿色
+	Scalar redColor = Scalar(0, 0, 255);//红色
+	Scalar blueColor = Scalar(255, 0, 0);//蓝色
+	Scalar whiteColor = Scalar(255, 255, 255);//白色
+	Scalar blackColor = Scalar(0, 0, 0);//黑色
+	Scalar yellowColor = Scalar(0, 255, 255);//黄色
+	EmptyResult result{};
+	Mat src = ImageU8C1ToMat(src_image).clone();     //计算用
+	Mat jpg = ImageU8C1ToMat(src_image).clone();     //界面显示用
+	cvtColor(jpg,jpg,COLOR_GRAY2BGR);
+	Rect roi(param.element.X, param.element.Y + cppSetting.OffSetup, param.element.Width, param.element.Height - cppSetting.OffSetup);
+	rectangle(jpg, roi, redColor, 3);
+	Mat bmp = src(roi);
+	Mat jpg_small = jpg(roi);
+	threshold(bmp, bmp, cppSetting.threshold_element, 255, THRESH_BINARY);
+	morphologyEx(bmp, bmp, MORPH_OPEN, getStructuringElement(MORPH_RECT, Size(3, 3)));//开运算，去除斑点
+	/*
+* 轮廓检索模式。常用的模式包括：
+cv2.RETR_EXTERNAL: 只检测最外层的轮廓。
+cv2.RETR_LIST: 检测所有轮廓，但不建立层次关系。
+cv2.RETR_CCOMP: 检测所有轮廓，并将它们组织为两层结构（外层和孔）。
+cv2.RETR_TREE: 检测所有轮廓，并建立完整的层次结构树。
+*/
+	//寻找轮廓
+	vector<vector<Point>> contours;
+	vector<Vec4i> hierachy;
+	findContours(bmp,contours,hierachy, RETR_LIST, CHAIN_APPROX_SIMPLE, Point(0, 0));
+	drawContours(jpg_small, contours, -1, greenColor, 2);//绘制轮廓
+	vector<vector<Point>> dest_contours;    //筛选轮廓
+	for (int i = 0; i < contours.size(); i++)
+	{
+		double area = contourArea(contours[i]);    //面积
+		Rect rect = boundingRect(contours[i]);
+		if (area < 100 || rect.area() < 500)
+			continue;
+		//候选轮廓的外接矩形与目标元件的矩形的比值
+		if (rect.width / cppRect.Width < 0.85 || rect.width / cppRect.Width>1.25)
+			continue;
+		if (rect.height / cppRect.Height < 0.85 || rect.height / cppRect.Height>1.25)
+			continue;
+		dest_contours.push_back(contours[i]);
+	}
+	//寻找与cppRect最接近的元件位置
+	int index = -1;
+	int min = src_image.Height;   //也就是相机的高度2048
+	Point cppRect_center(cppRect.X + cppRect.Width / 2, cppRect.Y + cppRect.Height / 2);
+	double cppRectArea = cppRect.Width * cppRect.Height;
+	for (int i = dest_contours.size() - 1; i >= 0; i--)
+	{
+		vector<Point> convex;//凸包
+		convexHull(dest_contours[i], convex, false, true);//轮廓凸包
+		Rect rect = boundingRect(convex);//凸包外接矩形
+		rect.y += cppSetting.OffSetup;//补偿y方向偏移量
+		Point rect_center(rect.x + rect.width / 2, rect.y + rect.height / 2);
+		double rect_area = rect.area();
+		double percent = abs(rect_area - cppRectArea) / cppRectArea;
+		//百分比大于0.1说明两个参考矩形与候选凸包矩形的面积差距太大(面积差不超过10%)
+		if (percent > 0.1)
+			continue;
+		//如果候选矩形的Y-模板矩形的Y<2048，其实都小于
+		if (abs(rect_center.y - cppRect_center.y) < min)
+		{
+			min = abs(rect_center.y - cppRect_center.y);
+			index = i;
+		}
+	}
+	//只要index大于等于0，说明至少有一颗元件的轮廓满足上面的筛选条件，距离模板轮廓最近
+	//如果一颗都没有，那么index为-1
+	if (index >= 0)
+	{
+		vector<Point> convex;//凸包
+		convexHull(dest_contours[index], convex, false, true);
+		Rect outerBox = boundingRect(convex);//元件外框 
+		result.Element1.X = outerBox.x + param.element.X;
+		result.Element1.Y = outerBox.y;
+		result.Element1.Width = outerBox.width;
+		result.Element1.Height = outerBox.height;
+		rectangle(jpg_small, outerBox, redColor, 2);//画元件外框
+
+		//下一步，在元件外框中寻找元件本身的矩形
+		Rect roi_inner(result.Element1.X, result.Element1.Y + cppSetting.OffSetdown, result.Element1.Width, result.Element1.Height);
+		Mat mat_inner = src.clone()(roi_inner);//在整张图上找
+		Mat jpg_inner = jpg(roi_inner);//在整张图上找
+
+		//图像处理
+		threshold(mat_inner, mat_inner, 0, 255, THRESH_BINARY_INV | THRESH_OTSU);//自动阈值二值化
+		morphologyEx(mat_inner, mat_inner, MORPH_OPEN, getStructuringElement(MORPH_RECT, Size(3, 3)));//开运算，去除斑点
+		rectangle(mat_inner, Rect(0, 0, roi_inner.width, roi_inner.height), blackColor, 3);//画黑色外框
+		imwrite("_find_empty_rect_inner.bmp", mat_inner);
+		imwrite("_find_empty_rect_inner.jpg", jpg_inner);
+		findContours(mat_inner, contours, hierachy, RETR_LIST, CHAIN_APPROX_SIMPLE, Point(0, 0));
+
+		//寻找最大轮廓
+		int location = -1;
+		int maxArea = 0;
+		for (int i = 0; i < contours.size(); i++)
+		{
+			double temp = contourArea(contours[i]);
+			if (temp > maxArea) {
+				maxArea = temp;
+				location = i;
+			}
+		}
+
+		if (location >= 0)
+		{
+			vector<Point> convext_inner;//凸包
+			convexHull(contours[location], convext_inner, false, true);
+			Rect innerBox = boundingRect(convext_inner);//元件框 
+			rectangle(jpg_inner, innerBox, redColor, 2);//画元件框
+			Point center(innerBox.x + innerBox.width / 2, innerBox.y + innerBox.height / 2);
+			circle(jpg_inner, center, 1, redColor, -1);//画中心点
+			result.InnerBox.X = innerBox.x + roi_inner.x;
+			result.InnerBox.Y = innerBox.y + roi_inner.y;
+			result.InnerBox.Width = innerBox.width;
+			result.InnerBox.Height = innerBox.height;
+			result.Result = 1;
+		}
+
+		//第2个元件外框位置
+		index -= 1;
+		if (index >= 0) {
+			vector<Point> convex;//凸包
+			convexHull(dest_contours[index], convex, false, true);
+			Rect outerBox = boundingRect(convex);//元件外框 
+			result.Element2.X = outerBox.x + param.element.X;
+			result.Element2.Y = outerBox.y;
+			result.Element2.Width = outerBox.width;
+			result.Element2.Height = outerBox.height;
+		}
+
+	}
+
+	imwrite("_find_empty_rect_end.jpg", jpg_small);
+	memcpy(jpg_image.IntPtr, jpg.data, jpg.total() * jpg.elemSize());//将jpg复制到jpg_image，可以显示到UI上
+
+	return result;
+
 }

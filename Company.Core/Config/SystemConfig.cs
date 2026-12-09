@@ -10,7 +10,7 @@ namespace Company.Core.Config
 {
     public class SystemConfig : ISystemConfig
     {
-        public static bool HasHardware = false;
+        public static bool HasHardware = false;    //默认无硬件
         private const string root = "Config";
 
         public string GetFullPath(ValueType key)

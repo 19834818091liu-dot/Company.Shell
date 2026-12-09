@@ -1,4 +1,5 @@
-﻿using Company.Hardware.Camera.Base;
+﻿using Company.Hardware.Briage.Base;
+using Company.Hardware.Camera.Base;
 using Company.Hardware.ControlCard.Base;
 using Company.Hardware.Light.Base;
 using System;
@@ -26,6 +27,7 @@ namespace Company.Application.Share.Config
         ControlCardConfig ControlCardConfig { get; }
 
         LightConfig LightConfig { get; }
+        BridgeConfig BridgeConfig { get; }
         XAxisParameter XAxisParameter { get; }
         YAxisParameter YAxisParameter { get; }
 

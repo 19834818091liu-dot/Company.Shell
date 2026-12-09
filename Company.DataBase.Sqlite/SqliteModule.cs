@@ -19,6 +19,8 @@ namespace Company.DataBase.Sqlite
         public void RegisterTypes(IContainerRegistry containerRegistry)
         {
             containerRegistry.RegisterSingleton<IUserRepository,UserRepository>();       //注册用户表
+            containerRegistry.RegisterSingleton<IElementRepository, ElementRepository>();
+            containerRegistry.RegisterSingleton<IBomRepository, BomRepository>();
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using Company.Application.Share.Config;
+using Company.Hardware.Briage.Base;
 using Company.Hardware.Camera.Base;
 using Company.Hardware.ControlCard.Base;
 using Company.Hardware.Light.Base;
@@ -36,6 +37,7 @@ namespace Company.Application.Config.Models
         /// 控制卡参数
         /// </summary>
         public ControlCardConfig ControlCardConfig { get; set; } = new ControlCardConfig();
+
         public XAxisParameter XAxisParameter { get; set; } = new XAxisParameter();
         public YAxisParameter YAxisParameter { get;set; } = new YAxisParameter();
 
@@ -52,6 +54,6 @@ namespace Company.Application.Config.Models
         //反序列化旧 JSON 时，JSON 里没有 LightConfig 字段，它保持 null;
         //序列化时，null 属性被 Json.NET 忽略，所以 JSON 里看不到 LightConfig。
         public LightConfig LightConfig  { get; set; } = new LightConfig();    //这里必须初始化new
-
+        public BridgeConfig BridgeConfig { get; set; } =new BridgeConfig();
     }
 }

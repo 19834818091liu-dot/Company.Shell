@@ -4,3 +4,8 @@ CameraCalibrate      @1
 FindMark             @2
 Find_Points          @3
 FindMatrix           @4
+Prepare              @5
+FindElement          @6
+FindMove             @7
+FindStop             @8
+FindEmptyRect        @9

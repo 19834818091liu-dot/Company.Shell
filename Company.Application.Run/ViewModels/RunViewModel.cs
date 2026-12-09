@@ -1,4 +1,5 @@
 ﻿using Company.Algorithm.Unwrapper;
+using Company.Application.Run.Services;
 using Company.Application.Share.Run;
 using Company.Hardware.Camera.Base;
 using ReactiveUI;
@@ -19,13 +20,32 @@ namespace Company.Application.Run.ViewModels
         public bool CanSelect { get; set; } 
         public ICommand SelectCameraCommand { get; set; }
         public ICommand RectChangedCommand { get; set; }
+        public ICommand RunCommand { get; set; }
+        public ICommand StopCommand { get; set; }
+
         public IPhotoManager PhotoManager { get; set; }
-        public RunViewModel(IPhotoManager photoManager)
+        public RunManager RunManager { get; set; }
+        public RunViewModel(IPhotoManager photoManager,RunManager runManager)
         {
             PhotoManager = photoManager;
+            RunManager = runManager;
             SelectCameraCommand = ReactiveCommand.Create<CameraType>(OnSelectCameraCommand);
-            RectChangedCommand = ReactiveCommand.Create(OnRectChangedCommand); 
+            RectChangedCommand = ReactiveCommand.Create(OnRectChangedCommand);
+            RunCommand = ReactiveCommand.CreateFromTask(OnRunCommand);
+            StopCommand = ReactiveCommand.CreateFromTask(OnStopCommand);
+
         }
+
+        private async Task OnStopCommand()
+        {
+           await RunManager.StopAsync();
+        }
+
+        private async Task OnRunCommand()
+        {
+           await RunManager.RunAsync();
+        }
+
         /// <summary>
         /// 框选区域
         /// </summary>

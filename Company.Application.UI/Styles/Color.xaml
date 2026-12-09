@@ -9,11 +9,14 @@
     </LinearGradientBrush>
     <VisualBrush
         x:Key="Border.Cell.Color"
+        TileMode="Tile"
         Viewport="0,0,50,50"
-        ViewportUnits="Absolute"
-        TileMode="Tile">
+        ViewportUnits="Absolute">
         <VisualBrush.Visual>
-            <Rectangle Width="50" Height="50" Opacity="0.5">
+            <Rectangle
+                Width="50"
+                Height="50"
+                Opacity="0.5">
                 <Rectangle.Fill>
                     <DrawingBrush TileMode="Tile">
                         <DrawingBrush.Drawing>

@@ -362,4 +362,8 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 
+# 忽略所有 dll，但放行各项目 dll 目录内随源码分发的 SDK 库
 *.dll
+!**/dll/*.dll
+# 排除超 100MB 的 OpenCV Debug 运行时（GitHub 单文件硬限制 100MB），新电脑 Debug 需要时从 OpenCV 4.6.0 安装包补
+**/opencv_world460d.dll

@@ -1,6 +1,7 @@
 ﻿using Company.Application.Share.Config;
 using Company.Application.Share.Init;
 using Company.Application.Share.Models;
+using Company.Hardware.Briage.Base;
 using Company.Hardware.Camera.Base;
 using Company.Hardware.ControlCard.Base;
 using Company.Hardware.Light.Base;
@@ -31,10 +32,12 @@ namespace Company.Application.Initialize.Services
 
         private IEventAggregator EventAggregator { get; set; }
         public ILight Light { get ; set ; }
+        public IBridge Bridge { get; set; }
 
-        public HardwareManager(ILight light  ,IControlCard controlCard ,IEventAggregator eventAggregator,ISystemConfigManager systemConfigManager ,IContainerProvider containerProvider)
+        public HardwareManager(ILight light,IBridge bridge  ,IControlCard controlCard ,IEventAggregator eventAggregator,ISystemConfigManager systemConfigManager ,IContainerProvider containerProvider)
         {
             Light = light;
+            Bridge = bridge;
             ControlCard = controlCard;
             EventAggregator = eventAggregator;  
              SystemConfigManager = systemConfigManager;
@@ -60,7 +63,8 @@ namespace Company.Application.Initialize.Services
             var rightCameraTask = Task.Run(() => rightCamera.Init(SystemConfigManager.rightCameraConfig));
             var controlcardTask = Task.Run(() => ControlCard.Init(SystemConfigManager.ControlCardConfig));  //这里是为了模拟控制卡的初始化，实际使用中需要替换为控制卡的初始化方法
             var LightTask = Task.Run(() => Light.Init(SystemConfigManager.LightConfig));
-            var tasks =await Task.WhenAll(leftCameraTask, rightCameraTask, controlcardTask,LightTask);
+            var BridgeTask = Task.Run(() => Bridge.Init(SystemConfigManager.BridgeConfig));
+            var tasks =await Task.WhenAll(leftCameraTask, rightCameraTask, controlcardTask,LightTask,BridgeTask);
             bool temp = tasks.All(p => p);   //这里就是为了判断每一个线程是否都为真
             if (temp)
             {
@@ -88,6 +92,10 @@ namespace Company.Application.Initialize.Services
                 if (LightTask.Result == false)
                 {
                     msg += "光源模块";
+                }
+                if(BridgeTask.Result == false)
+                {
+                    msg += "电桥模块";
                 }
                 result.Message = msg;
                 result.Success = false;

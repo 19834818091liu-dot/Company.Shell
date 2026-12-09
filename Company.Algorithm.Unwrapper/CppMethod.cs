@@ -25,5 +25,24 @@ namespace Company.Algorithm.Unwrapper
         public static extern PointsResult Find_Points(ImageU8C1 src_image, ImageU8C3 jpg_image, CppSetting cppSetting, CppRectangle cppRect, int direction);
         [DllImport(dll, EntryPoint = "#4", CallingConvention = CallingConvention.Cdecl)]
         public static extern CppMatrix FindMatrix(PointsResult image_Points, PointsResult world_Points);
+        [DllImport(dll, EntryPoint = "#5", CallingConvention = CallingConvention.Cdecl)]
+        public static extern PrepareResult Prepare(ImageU8C1 src_image, ImageU8C3 jpg_image, CppSetting setting, CppParameter param, double piexl_mm, int direction);
+        [DllImport(dll, EntryPoint = "#6", CallingConvention = CallingConvention.Cdecl)]
+        public static extern ElementResult FindElement(ImageU8C1 src_image, ImageU8C3 jpg_image, CppSetting setting, CppParameter param, CppRectangle cppRect, int direction);
+        [DllImport(dll, EntryPoint = "#7", CallingConvention = CallingConvention.Cdecl)]
+        public static extern CppPoint FindMove(CppMatrix matrix, CppPoint src_point);
+        /// <summary>
+        /// 寻找停料时机
+        /// </summary>
+        /// <param name="src_image"></param>
+        /// <param name="jpg_image"></param>
+        /// <param name="cppSetting"></param>
+        /// <param name="param"></param>
+        /// <param name="direction"></param>
+        /// <returns></returns>
+        [DllImport(dll, EntryPoint = "#8", CallingConvention = CallingConvention.Cdecl)]
+        public static extern int FindStop(ImageU8C1 src_image, ImageU8C3 jpg_image, CppSetting cppSetting, CppParameter param, int direction);
+        [DllImport(dll, EntryPoint = "#9", CallingConvention = CallingConvention.Cdecl)]
+        public static extern EmptyResult FindEmptyRect(ImageU8C1 src_image, ImageU8C3 jpg_image, CppSetting cppSetting, CppParameter param, CppRectangle cppRect, int direction);
     }
 }

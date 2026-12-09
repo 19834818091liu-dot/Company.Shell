@@ -38,6 +38,14 @@ namespace Company.Application.Share.Config
         /// </summary>
         public double RightCutOffsetmm { get; set; }
         /// <summary>
+        /// 左接料位
+        /// </summary>
+        public float LeftLinkPosition { get; set; }
+        /// <summary>
+        /// 右接料位
+        /// </summary>
+        public float RightLinkPosition { get; set; }
+        /// <summary>
         /// //左相机MARK相关标定参数
         /// </summary>
         private Dictionary<TapeWidth,CppParameter> _leftCameraParameter = new Dictionary<TapeWidth, CppParameter>()

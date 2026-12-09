@@ -19,7 +19,7 @@ namespace Company.Hardware.Light.Base
 
         void CloseAll(byte value);
 
-        bool TurnOff(LightDirection lightDirection, byte value);
+        bool TurnOff(LightDirection lightDirection, byte value = 0);
 
         bool TurnOn(LightDirection lightDirection, byte value = 127);
         void OpenAll(byte value = 255);

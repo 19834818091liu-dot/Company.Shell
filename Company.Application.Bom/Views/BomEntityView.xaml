@@ -1,0 +1,175 @@
+﻿<UserControl
+    x:Class="Company.Application.Bom.Views.BomEntityView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:Company.Application.Bom.Views"
+    xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+    xmlns:shareEnums="clr-namespace:Company.Application.Share.Enums;assembly=Company.Application.Share"
+    xmlns:prism="http://prismlibrary.com/"
+    xmlns:controls="clr-namespace:Company.Application.UI.Controls;assembly=Company.Application.UI"
+    xmlns:controlcard="clr-namespace:Company.Hardware.ControlCard.Base;assembly=Company.Hardware.ControlCard.Base"
+    xmlns:vm="clr-namespace:Company.Application.Bom.ViewModels"
+    xmlns:core="clr-namespace:Company.Core.Models;assembly=Company.Core"
+    xmlns:camerabase="clr-namespace:Company.Hardware.Camera.Base;assembly=Company.Hardware.Camera.Base"
+    xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+    d:DataContext="{d:DesignInstance vm:BomEntityViewModel}"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    Background="Transparent"
+    mc:Ignorable="d">
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="Loaded">
+            <i:InvokeCommandAction Command="{Binding LoadedCommand}" />
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
+    <Grid Margin="8" Background="White">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="45" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+        <Border Background="#F5F5F5">
+            <TextBlock Margin="15,0" VerticalAlignment="Center" Text="BOM管理" />
+        </Border>
+        <Border Grid.Row="1">
+            <Grid Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="400" />
+                </Grid.ColumnDefinitions>
+                <!--  left datagrid  -->
+                <Border
+                    Grid.Column="0"
+                    Margin="15,0,15,15"
+                    Background="White"
+                    BorderBrush="#DFDFDF"
+                    BorderThickness="1,0,1,1">
+                    <DataGrid
+                        Margin="0,10,0,0"
+                        ItemsSource="{Binding DatabaseManager.BomEntities}"
+                        IsReadOnly="True"
+                        AutoGenerateColumns="False"
+                        CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="料号" Binding="{Binding Name}" />
+                            <DataGridTextColumn Header="上限" Binding="{Binding UpLimit}" />
+                            <DataGridTextColumn Header="下限" Binding="{Binding DownLimit}" />
+                            <DataGridTextColumn Header="标称值" Binding="{Binding StandardValue}" />
+                            <DataGridTextColumn Header="精度" Binding="{Binding Precision}" />
+                            <DataGridTemplateColumn Header="元件类型">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <Run Text="{Binding Child.Model}" />
+                                            <Run Text="-" />
+                                            <Run Text="{Binding Child.ElementType, Converter={StaticResource Int32ToElementTypeConverter}}" />
+                                            <Run Text="-" />
+                                            <Run Text="{Binding Child.Color, Converter={StaticResource Int32ToTapeTypeConverter}}" />
+                                            <Run Text="-" />
+                                            <Run Text="{Binding Child.Deep}" />
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="料带宽度" Binding="{Binding TapeWidth}"/>
+                            <DataGridTextColumn Header="工作模式" Binding="{Binding RunMode}" />
+                            <DataGridTemplateColumn Header="操作" IsReadOnly="True">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource Button.Icon.Style}" Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=DataGrid}, Path=DataContext.DeleteBomEntityCommand}" CommandParameter="{Binding}">
+                                            <iconPacks:PackIconPhosphorIcons Kind="BackspaceFill" />
+                                        </Button>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+
+                <!--  rihgt area  -->
+                <Border
+                    Grid.Column="1"
+                    Margin="15,0,0,15"
+                    Background="White"
+                    BorderBrush="#DFDFDF"
+                    BorderThickness="1,0,1,1">
+                    <StackPanel>
+                        <StackPanel Margin="0,15,0,8" Orientation="Horizontal">
+                            <Rectangle Width="15" />
+                            <TextBlock VerticalAlignment="Center" Text="添加BOM" FontSize="24" />
+                        </StackPanel>
+                        <Rectangle Height="15" />
+                        <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
+                            <Rectangle Width="15" />
+                            <TextBlock Width="80" Margin="5" Text="料号" />
+                            <TextBox Width="200" Text="{Binding Current.Name, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <Rectangle Height="15" />
+                        <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
+                            <Rectangle Width="15" />
+                            <TextBlock Width="80" Margin="5" Text="标称值" />
+                            <TextBox Width="200" Text="{Binding Current.StandardValue, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <Rectangle Height="15" />
+                        <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
+                            <Rectangle Width="15" />
+                            <TextBlock Width="80" Margin="5" Text="精度（%）" />
+                            <TextBox Width="200" Text="{Binding Current.Precision, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <Rectangle Height="15" />
+                        <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
+                            <Rectangle Width="15" />
+                            <TextBlock Width="80" Margin="5" Text="料带宽度" />
+                            <ComboBox Width="200" ItemsSource="{Binding TapeWidths}" SelectedItem="{Binding TapeWidth}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource TapeWidthToDisplay}}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <Rectangle Height="15" />
+                        <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
+                            <Rectangle Width="15" />
+                            <TextBlock Width="80" Margin="5" Text="物料类型" />
+                            <ComboBox Width="200" ItemsSource="{Binding DatabaseManager.ElementEntities}" SelectedItem="{Binding ElementEntity}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <Run Text="{Binding Model}" />
+                                            <Run Text="-" />
+                                            <Run Text="{Binding ElementType, Converter={StaticResource Int32ToElementTypeConverter}}" />
+                                            <Run Text="-" />
+                                            <Run Text="{Binding Color, Converter={StaticResource Int32ToTapeTypeConverter}}" />
+                                            <Run Text="-" />
+                                            <Run Text="{Binding Deep}" />
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <Rectangle Height="15" />
+                        <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
+                            <Rectangle Width="15" />
+                            <TextBlock Width="80" Margin="5" Text="工作模式" />
+                            <ComboBox Width="200" ItemsSource="{Binding RunModes}" SelectedItem="{Binding RunMode}" />
+                        </StackPanel>
+                        <Rectangle Height="15" />
+                        <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
+                            <Rectangle Width="85" />
+                            <Button
+                                Width="200"
+                                Height="45"
+                                Margin="20,0"
+                                Content="添加"
+                                Command="{Binding AddBomEntityCommand}"
+                                FontSize="16" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

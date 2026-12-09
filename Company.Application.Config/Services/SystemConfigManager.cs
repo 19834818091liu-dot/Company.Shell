@@ -2,6 +2,7 @@
 using Company.Application.Share.Config;
 using Company.Core.Config;
 using Company.Core.Enums;
+using Company.Hardware.Briage.Base;
 using Company.Hardware.Camera.Base;
 using Company.Hardware.ControlCard.Base;
 using Company.Hardware.Light.Base;
@@ -38,6 +39,8 @@ namespace Company.Application.Config.Services
         public CalibrationParameter CalibrationParameter => SystemConfigModel.CalibrationParameter;
 
         public LightConfig LightConfig => SystemConfigModel.LightConfig;
+
+        public BridgeConfig BridgeConfig => SystemConfigModel.BridgeConfig;
 
         public SystemConfigManager(ISystemConfig systemConfig)
         {

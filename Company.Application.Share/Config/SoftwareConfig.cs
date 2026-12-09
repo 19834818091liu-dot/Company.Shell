@@ -19,5 +19,17 @@ namespace Company.Application.Share.Config
         /// 齿轮孔间距
         /// </summary>
         public float CalibrateInterval { get; set; } = 4f;
+        /// <summary>
+        /// 默认判断是否进料10000个像素
+        /// </summary>
+        public int FeedingPixels = 10000;
+        /// <summary>
+        /// 最大测量次数
+        /// </summary>
+        public int MaxMeasureTimes = 3;
+        /// <summary>
+        /// 最大下降次数
+        /// </summary>
+        public int MaxDescendTimes = 3;
     }
 }

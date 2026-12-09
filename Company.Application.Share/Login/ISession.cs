@@ -13,5 +13,8 @@ namespace Company.Application.Share.Login
          UserEntity CurrentUser { get; set; }
 
         Window MainWindow { get; }
+        Visibility Visibility { get; set; }
+
+        bool MessageBox(string message, MessageBoxButton messageBoxButton = MessageBoxButton.YesNo);
     }
 }
