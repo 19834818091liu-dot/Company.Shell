@@ -1016,3 +1016,207 @@ cv2.RETR_TREE: 检测所有轮廓，并建立完整的层次结构树。
 	return result;
 
 }
+/// <summary>
+/// 裁剪8位图像
+/// </summary>
+/// <param name="src_image"></param>
+/// <param name="jpg_image"></param>
+/// <param name="cppRect"></param>
+/// <returns></returns>
+int Crop(const ImageU8C1 src_image, ImageU8C3 jpg_image, CppRectangle cppRect) {
+	Mat src = ImageU8C1ToMat(src_image).clone();
+	if (cppRect.Width <= src_image.Width && cppRect.Height <= src_image.Height) {
+		Rect roi(cppRect.X, cppRect.Y, cppRect.Width, cppRect.Height);    //定义ROI区域
+		Mat dst = src(roi);//裁剪
+		cvtColor(dst, dst, COLOR_GRAY2BGR);    //转为BGR图像
+		memcpy(jpg_image.IntPtr, dst.data, dst.total() * dst.elemSize());//将jpg复制到jpg_image，可以显示到UI上
+		return 0;
+	}
+	return -1;    //表示失败
+}
+/// <summary>
+/// 保存3通道图
+/// </summary>
+/// <param name="jpg_image"></param>
+/// <returns></returns>
+int Save(const ImageU8C3& jpg_image, const char* fullname) {
+	try {
+		Mat src = ImageU8C3ToMat(jpg_image).clone();
+		Mat dst;
+		cvtColor(src, dst, COLOR_BGR2GRAY);        //转成灰度图放到dst中
+		imwrite(fullname, dst);
+		return 0;
+	}
+	catch (Exception ex) {
+
+	}
+	return -1;
+}
+
+
+/// <summary>
+/// 根据一定角度旋转图像
+/// </summary>
+/// <param name="mat"></param>
+/// <param name="angle"></param>
+/// <param name="scale"></param>
+void cpp_WarpAffine(Mat& mat, double angle, double scale = 1.0) {
+	if (angle == 0)
+		return;
+
+	Point2f center(mat.cols / 2.0f, mat.rows / 2.0f);
+	Mat matrix = getRotationMatrix2D(center, angle, scale);
+	warpAffine(mat, mat, matrix, Size(center.x * 2, center.y * 2));
+}
+
+
+/// <summary>
+/// 丝印检测
+/// </summary>
+/// <param name="src_image"></param>
+/// <param name="jpg_image"></param>
+/// <param name="setting"></param>
+/// <param name="param"></param>
+/// <param name="filename"></param>
+/// <param name="threshold"></param>
+/// <param name="direction"></param>
+/// <returns>0表示成功</returns>
+
+int Silk(ImageU8C1 src_image, ImageU8C3 jpg_image, CppSetting setting, CppParameter param, const char* filename, double threshold, int direction) {
+	int cpp_result = -1;
+	Scalar greenColor = Scalar(0, 255, 0);//绿色
+	Scalar redColor = Scalar(0, 0, 255);//红色
+	Scalar blueColor = Scalar(255, 0, 0);//蓝色
+	Scalar whiteColor = Scalar(255, 255, 255);//白色 
+	Scalar blackColor = Scalar(0, 0, 0);//黑色
+	Scalar yellowColor = Scalar(0, 255, 255);//黄色
+	Mat src = ImageU8C1ToMat(src_image).clone();//原图
+	Mat jpg = ImageU8C1ToMat(src_image).clone();//彩图
+	cvtColor(jpg, jpg, COLOR_GRAY2BGR);
+	Mat silk = imread(filename, IMREAD_GRAYSCALE);//读本地模板图
+	if (silk.empty())//容错
+		return cpp_result;
+
+	Rect roi(param.element.X, param.element.Y, param.element.Width, param.element.Height);//元件ROI
+	Mat bmp = src(roi);          //单通道灰度图
+	Mat jpg_ = jpg(roi);         //三通道彩色图
+
+	//定义高斯滤波的核大小和标准差
+	int kernelSize = 15;//核大小，必须是正数和奇数
+	double sigma = 0;//标准差，0表示根据核大小自动计算
+	//如果轨道宽度大于等于8
+	if (param.TapeWidth >= 8) {
+		GaussianBlur(bmp, bmp, Size(kernelSize, kernelSize), sigma);        //对原图进行高斯滤波
+		GaussianBlur(silk, silk, Size(kernelSize, kernelSize), sigma);       //对模板图片进行高斯滤波
+	}
+
+	//获取模板的宽度和高度
+	int w = silk.cols;
+	int h = silk.rows;
+
+	//模板匹配：从源图左上角开始，每次向右或向下滑动一个像素，每个位置计算一个相似度分数，存放在result中
+	//创建结果矩阵，用于存储匹配结果
+	Mat result;       //是用来存储源图上每个滑动位置的匹配分数
+	int resultCols = bmp.cols - w + 1;         //列= 源图宽-模板图宽+1
+	int resultRows = bmp.rows - h + 1;         //行
+	result.create(resultRows, resultCols, CV_32FC1);   //匹配分数是浮点数，所以结果矩阵必须是单通道32位浮点数
+
+	Point minLoc, maxLoc;
+	double min = 0;
+	double max = 0;
+	double angle = 0;
+	double times = 0;   //从0开始计数比较次数
+	//匹配计算用单通道灰度图
+	times++;
+	//bmp：待检测的源图，silk：丝印模板图，result：匹配结果矩阵，TM_CCOEFF_NORMED：归一化相关系数匹配法，把模板和源图区域都减去各自均值再算相关系数，归一化到[-1, 1], 值越接近 1 越相似
+	matchTemplate(bmp, silk, result, TM_CCOEFF_NORMED);//模板匹配
+	minMaxLoc(result, &min, &max, &minLoc, &maxLoc);//获取结果，获取匹配相似度最大值以及最大值位置
+	Mat temp;    //旋转用的临时矩阵 
+
+	//如果第一次匹配失败后，进入循环比较
+	//第一种用的是小角度微调(0.5°)
+	while (max < threshold && times < 9) {
+		angle += 0.5;
+
+		temp = bmp.clone();        //将待检测的源图复制到旋转用的临时矩阵中   
+		cpp_WarpAffine(temp, angle);//旋转图像
+		times++;
+		matchTemplate(temp, silk, result, TM_CCOEFF_NORMED);//模板匹配
+		minMaxLoc(result, &min, &max, &minLoc, &maxLoc);//获取结果
+		if (max >= threshold)
+			break;
+
+		temp = bmp.clone();
+		cpp_WarpAffine(temp, -angle);//反方向旋转图像
+		times++;
+		matchTemplate(temp, silk, result, TM_CCOEFF_NORMED);//模板匹配
+		minMaxLoc(result, &min, &max, &minLoc, &maxLoc);//获取结果
+		if (max >= threshold)
+			break;
+	}
+	//图片方向不一致，有可能是反过来的
+	//垂直翻转,第2种比较
+	if (max < threshold) {
+		angle = 180;
+		temp = bmp.clone();
+		cpp_WarpAffine(temp, angle);//旋转图像
+		times++;    //这里匹配次数一直在增加
+		matchTemplate(temp, silk, result, TM_CCOEFF_NORMED);//模板匹配
+		minMaxLoc(result, &min, &max, &minLoc, &maxLoc);//获取结果
+	}
+
+	//第3种比较，大范围兜底，他们用的是一个times计数，所以如果到达第三种时应该times已经累积了10次
+	while (max < threshold && times < 20) {
+		angle += 0.5;
+
+		temp = bmp.clone();
+		cpp_WarpAffine(temp, angle);//旋转图像
+		times++;
+		matchTemplate(temp, silk, result, TM_CCOEFF_NORMED);//模板匹配
+		minMaxLoc(result, &min, &max, &minLoc, &maxLoc);//获取结果
+		if (max >= threshold)
+			break;
+
+		temp = bmp.clone();
+		cpp_WarpAffine(temp, -angle);//反方向旋转图像
+		times++;
+		matchTemplate(temp, silk, result, TM_CCOEFF_NORMED);//模板匹配
+		minMaxLoc(result, &min, &max, &minLoc, &maxLoc);//获取结果
+		if (max >= threshold)
+			break;
+	}
+	//绘制显示用三通道彩色图
+	cpp_WarpAffine(jpg_, angle);//旋转3通道图像，为了画框角度对齐
+	rectangle(jpg_, maxLoc, Point(maxLoc.x + w, maxLoc.y + h), redColor, 2);   //匹配分数最高的位置，这里绘制的是一个矩形，maxLoc是左上角点，后面的point是右下角
+	rectangle(jpg_, minLoc, Point(minLoc.x + w, minLoc.y + h), greenColor, 2); //匹配分数最低的位置
+	cpp_WarpAffine(jpg_, 0 - angle);//旋转3通道图像，还原显示图
+	//匹配通过
+	if (max >= threshold) {
+		cpp_result = 0;
+		Write(jpg, Point(jpg.cols / 2, jpg.rows / 2), "OK", 5, Scalar(0, 255, 0));
+	}
+	//匹配失败
+	else {
+		Write(jpg, Point(jpg.cols / 2, jpg.rows / 2), "NG", 5);   //默认红色
+	}
+
+	//打印模板图
+	Mat silk_ = silk.clone();
+	//把复制的模板图转成三通道BGR，每个像素从一个灰度值变成三个相同的值，视觉上还是一样的，只是格式变成三通道，为了贴进三通道
+	cvtColor(silk_, silk_, COLOR_GRAY2BGR);
+	Rect roi_(0, 0, silk_.cols, silk_.rows);//默认为右相机，写左上角
+	//0为左相机，写在右上角
+	if (direction == 0) {
+		roi_.x = jpg.cols - silk_.cols;//写右上角
+	}
+
+	//防呆
+	if (roi_.x + silk_.cols <= jpg.cols && roi_.y + silk_.rows <= jpg.rows) {
+		silk_.copyTo(jpg(roi_));
+	}
+
+	memcpy(jpg_image.IntPtr, jpg.data, jpg.total() * jpg.elemSize());//将jpg复制到jpg_image，可以显示到UI上
+
+
+	return cpp_result;
+}

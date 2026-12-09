@@ -9,3 +9,6 @@ FindElement          @6
 FindMove             @7
 FindStop             @8
 FindEmptyRect        @9
+Crop                 @10
+Save                 @11
+Silk                 @12

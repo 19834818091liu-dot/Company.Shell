@@ -31,5 +31,10 @@ namespace Company.Application.Share.Config
         /// 最大下降次数
         /// </summary>
         public int MaxDescendTimes = 3;
+        /// <summary>
+        /// 丝印模板匹配分数
+        /// </summary>
+        public double SilkThreshold = 0.85;
+
     }
 }

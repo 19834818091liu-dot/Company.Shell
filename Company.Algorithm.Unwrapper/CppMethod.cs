@@ -44,5 +44,11 @@ namespace Company.Algorithm.Unwrapper
         public static extern int FindStop(ImageU8C1 src_image, ImageU8C3 jpg_image, CppSetting cppSetting, CppParameter param, int direction);
         [DllImport(dll, EntryPoint = "#9", CallingConvention = CallingConvention.Cdecl)]
         public static extern EmptyResult FindEmptyRect(ImageU8C1 src_image, ImageU8C3 jpg_image, CppSetting cppSetting, CppParameter param, CppRectangle cppRect, int direction);
+        [DllImport(dll, EntryPoint = "#10", CallingConvention = CallingConvention.Cdecl)]
+        public static extern int Crop(ImageU8C1 src_image, ImageU8C3 jpg_image, CppRectangle cppRect);
+        [DllImport(dll, EntryPoint = "#11", CallingConvention = CallingConvention.Cdecl)]
+        public static extern int Save( ImageU8C3 jpg_image, string fullname);
+        [DllImport(dll, EntryPoint = "#12", CallingConvention = CallingConvention.Cdecl)]
+        public static extern int Silk(ImageU8C1 src_image, ImageU8C3 jpg_image, CppSetting setting, CppParameter param, string filename, double threshold, int direction);
     }
 }

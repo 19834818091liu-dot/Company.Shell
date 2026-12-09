@@ -307,13 +307,13 @@
                 </ItemsControl>
             </ScrollViewer>
             <!--  模板定义  -->
-            <!--<Border
+            <Border
                 Grid.Row="1"
                 Background="White"
                 CornerRadius="5"
                 BorderThickness="0,0,1,1"
                 BorderBrush="#F5F5F5"
-                Visibility="{Binding RunManager.TaskParameter.ShowTempateRegion}">
+                Visibility="{Binding RunManager.TaskParameter.ShowTemplateRegion}">
                 <StackPanel>
                     <TextBlock
                         Margin="20"
@@ -321,7 +321,7 @@
                         VerticalAlignment="Center"
                         FontSize="20"
                         Text="请制作丝印模板" />
-                    <Image Height="350" Margin="10" Source="{Binding RunManager.TaskParameter.TempateGDI.ImageSource}" />
+                    <Image Height="350" Margin="10" Source="{Binding RunManager.TaskParameter.TemplateGDI.ImageSource}" />
                     <Button
                         Margin="10"
                         Content="确定"
@@ -333,7 +333,7 @@
                         Command="{Binding RunManager.CancelTempateCommand}"
                         FontSize="16" />
                 </StackPanel>
-            </Border>-->
+            </Border>
         </Grid>
         <!--  right  -->
         <Grid Grid.Column="1">
@@ -423,7 +423,7 @@
                         </RadioButton.Content>
                     </RadioButton>
                     <Rectangle Width="10" />
-                    <RadioButton  Style="{StaticResource RadioButton.Preview.Style}">
+                    <RadioButton  Style="{StaticResource RadioButton.Preview.Style}" Command="{Binding CanSelectRectCommand}">
                         <RadioButton.Content>
                             <iconPacks:PackIconMaterial
                                 Width="45"

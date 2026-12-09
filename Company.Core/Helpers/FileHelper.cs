@@ -20,5 +20,31 @@ namespace Company.Core.Helpers
             }
             return null;
         }
+        /// <summary>
+        /// 判断模板是否存在
+        /// </summary>
+        /// <param name="filename"></param>
+        /// <returns></returns>
+
+        public static bool TemplateExists(string filename)
+        {
+            string dir = $"{Environment.CurrentDirectory}\\template\\"; 
+            if(!Directory.Exists(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+            string fullname = GetTemplateFullName(filename);
+            return File.Exists(fullname);
+        }
+        /// <summary>
+        /// 获取模板完整名称
+        /// </summary>
+        /// <param name="filename"></param>
+        /// <returns></returns>
+        public static string GetTemplateFullName(string filename)
+        {
+            string fullname = $"{Environment.CurrentDirectory}\\template\\{filename}.bmp";
+            return fullname;
+        }
     }
 }

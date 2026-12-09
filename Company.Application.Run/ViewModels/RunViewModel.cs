@@ -22,6 +22,7 @@ namespace Company.Application.Run.ViewModels
         public ICommand RectChangedCommand { get; set; }
         public ICommand RunCommand { get; set; }
         public ICommand StopCommand { get; set; }
+        public ICommand CanSelectRectCommand { get; set; }
 
         public IPhotoManager PhotoManager { get; set; }
         public RunManager RunManager { get; set; }
@@ -30,9 +31,10 @@ namespace Company.Application.Run.ViewModels
             PhotoManager = photoManager;
             RunManager = runManager;
             SelectCameraCommand = ReactiveCommand.Create<CameraType>(OnSelectCameraCommand);
-            RectChangedCommand = ReactiveCommand.Create(OnRectChangedCommand);
+            //RectChangedCommand = ReactiveCommand.Create(OnRectChangedCommand);
             RunCommand = ReactiveCommand.CreateFromTask(OnRunCommand);
             StopCommand = ReactiveCommand.CreateFromTask(OnStopCommand);
+            CanSelectRectCommand = ReactiveCommand.Create(OnCanSelectRectCommand);
 
         }
 
@@ -50,7 +52,7 @@ namespace Company.Application.Run.ViewModels
         /// 框选区域
         /// </summary>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnRectChangedCommand()
+        private void OnCanSelectRectCommand()
         {
             CanSelect = !CanSelect;
         }

@@ -1,5 +1,6 @@
 ﻿using Company.Application.Share.Enums;
 using Company.Core.Enums;
+using Company.Core.Models;
 using Company.DataBase.Base.Models;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
@@ -10,6 +11,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace Company.Application.Share.Run
 {
@@ -17,9 +19,15 @@ namespace Company.Application.Share.Run
     {
        private readonly object locker = new object();
 
+        public ManualResetEvent TemplateWaiter { get; set; } = new ManualResetEvent(false);   //控制模板线程是否等待
         public ManualResetEvent GlueWaiter { get; set; } = new ManualResetEvent(false);   //控制贴胶线程是否等待
         public ManualResetEvent LinkWaiter { get; set; } = new ManualResetEvent(false);     //判断贴胶是否走到正确的位置
         public CancellationTokenSource mainCancellationTokenSource = new CancellationTokenSource();
+        [Reactive]
+        public Visibility ShowTemplateRegion { get; set; } = Visibility.Collapsed;
+        [Reactive]
+
+        public BitmapGDI TemplateGDI { get; set; }
         /// <summary>
         /// 运行流程提示
         /// </summary>
@@ -94,6 +102,10 @@ namespace Company.Application.Share.Run
         public void Reset()
         {
             mainCancellationTokenSource = new CancellationTokenSource();
+            // 重新创建等待信号，都设为未触发
+            GlueWaiter = new ManualResetEvent(false);
+            LinkWaiter = new ManualResetEvent(false);
+            TemplateWaiter = new ManualResetEvent(false);
         }
         public void Cancel()
         {
@@ -101,6 +113,7 @@ namespace Company.Application.Share.Run
             //放行等待信号
             GlueWaiter.Set();
             LinkWaiter.Set();
+            TemplateWaiter.Set();
             RunStatus = RunStatus.中止;
             ProcessEntities.ToList().ForEach(x => x.Abort()); //遍历过程集合中的每一个中止命令
 

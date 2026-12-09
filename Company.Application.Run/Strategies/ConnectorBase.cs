@@ -79,7 +79,7 @@ namespace Company.Application.Run.Strategies
                 //todo 更新贴胶剩余数量
 
                 //发出贴胶信号
-                TaskParameter.GlueWaiter.Set();
+                TaskParameter.LinkWaiter.Set();
             });
         }
         /// <summary>

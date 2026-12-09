@@ -21,12 +21,20 @@ using Company.Core.Enums;
 using Company.Application.Run.Strategies;
 using Company.Application.Share.Login;
 using Company.Application.Share.Bom;
+using Company.Application.UI.Controls;
+using Company.Core.Models;
+using System.Windows;
+using Company.Application.UI.Extensions;
+using static Company.Core.Models.CppStruct;
+using System.Runtime.InteropServices;
+using Company.Algorithm.Unwrapper;
+using Company.Core.Helpers;
 
 namespace Company.Application.Run.Services
 {
     public class RunManager :ReactiveObject, IRunManager
     {
-
+        private ImageU8C3 jpg;     //三通道模板图像
         private TextBox leftTextBox;
         private TextBox rightTextBox;
         [Reactive]
@@ -38,7 +46,11 @@ namespace Company.Application.Run.Services
         /// 设备运行时需要的任务参数
         /// </summary>
         public TaskParameter TaskParameter { get; set; } = new TaskParameter();
-
+        /// <summary>
+        /// 框选的矩形
+        /// </summary>
+        [Reactive]
+        public Rect SelectRect { get; set; }
         /// <summary>
         /// 运行消息
         /// </summary>
@@ -73,6 +85,8 @@ namespace Company.Application.Run.Services
         public ICommand RightTextBoxLoadedCommand { get; set; }
         public ICommand RightTextBoxKeyUpCommand { get; set; }
         public ICommand RectChangedCommand { get; set; }
+        public ICommand OKTempateCommand { get; set; }
+        public ICommand CancelTempateCommand { get; set; }
 
 
         public IConnectorFactory ConnectorFactory { get; set; }
@@ -107,7 +121,73 @@ namespace Company.Application.Run.Services
             LeftTextBoxKeyUpCommand = ReactiveCommand.Create<KeyEventArgs>(OnLeftTextBoxKeyUpCommand);
             RightTextBoxLoadedCommand = ReactiveCommand.Create<TextBox>(textbox => rightTextBox = textbox);
             RightTextBoxKeyUpCommand = ReactiveCommand.Create<KeyEventArgs>(OnRightTextBoxKeyUpCommand);
+            RectChangedCommand = ReactiveCommand.Create<RectEventArgs>(OnRectChangedCommand);
+            OKTempateCommand = ReactiveCommand.Create(OnOKTempateCommand);
+            CancelTempateCommand = ReactiveCommand.Create(OnCancelTempateCommand);
+
         }
+        /// <summary>
+        /// 矩形框选事件
+        /// </summary>
+        /// <param name="args"></param>
+        /// <exception cref="NotImplementedException"></exception>
+        private void OnRectChangedCommand(RectEventArgs args)
+        {
+            SelectRect = args.GetSelectRect(PhotoManager.Camera.Width,PhotoManager.Camera.Height);
+            if(TaskParameter.ShowTemplateRegion == Visibility.Visible)
+            {
+               CppRectangle cppRect = new CppRectangle()
+               {
+                   X = (int)SelectRect.X,
+                   Y = (int)SelectRect.Y,
+                   Width = (int)SelectRect.Width,
+                   Height = (int)SelectRect.Height
+               };
+               if(cppRect.Width * cppRect.Height > 0)
+                {
+                    if(jpg.IntPtr != IntPtr.Zero)
+                    {
+                        // Do something
+                        Marshal.FreeHGlobal(jpg.IntPtr);
+                    }
+                    var jpg_ptr = Marshal.AllocHGlobal((int)(cppRect.Width * cppRect.Height * 3.0));
+                    jpg = new ImageU8C3()
+                    {
+                        IntPtr = jpg_ptr,
+                        Width = (int)cppRect.Width,
+                        Height = (int)cppRect.Height
+                    };
+                    CppMethod.Crop(PhotoManager.Camera.ImageU8C1, jpg, cppRect);
+                    BitmapGDI  g = new BitmapGDI(jpg.Width, jpg.Height);
+                    g.WritePixels(jpg,0,0);
+                    TaskParameter.TemplateGDI = g;
+                }
+            }
+        }
+
+        private void OnCancelTempateCommand()
+        {
+            TaskParameter.TemplateWaiter.Set();
+            TaskParameter.Cancel();
+        }
+
+        private void OnOKTempateCommand()
+        {
+            if(TaskParameter.BomEntity != null)
+            {
+                var fullName = FileHelper.GetTemplateFullName(TaskParameter.BomEntity.Name);
+                var result = CppMethod.Save(jpg,fullName);
+                var message = result ==0 ? "保存模板成功" : "保存模板失败";
+                Session.MessageBox(message, System.Windows.MessageBoxButton.OK);
+                TaskParameter.TemplateWaiter.Set();
+                TaskParameter.ShowTemplateRegion = Visibility.Collapsed;
+            }
+            else
+            {
+                Session.MessageBox("请选择正确的BOM名称", System.Windows.MessageBoxButton.OK);
+            }
+        }
+
         /// <summary>
         /// 右键弹起命令
         /// </summary>
@@ -181,6 +261,7 @@ namespace Company.Application.Run.Services
             await ControlCard.MoveToZeroAsync(AxisType.Y轴); //后Y
             ProcessEntity trackProcessEntity = new ProcessEntity(5000,"变轨轴复位中");
             TaskParameter.Add(trackProcessEntity);
+            TaskParameter.Add(entity);
             float tapeWidth = SystemConfigManager.TrackAxisParameter.轨道宽度[TaskParameter.TapeWidth];
             await ControlCard.MoveAbsoluteAsync(AxisType.轨道轴,tapeWidth,TaskParameter.mainCancellationTokenSource.Token);
 
