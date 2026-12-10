@@ -432,7 +432,7 @@
                         </RadioButton.Content>
                     </RadioButton>
                     <Rectangle Width="10" />
-                    <RadioButton  Style="{StaticResource RadioButton.Preview.Style}">
+                    <RadioButton  Style="{StaticResource RadioButton.Preview.Style}" Command="{Binding SaveCommand}">
                         <RadioButton.Content>
                             <iconPacks:PackIconBoxIcons
                                 Width="45"

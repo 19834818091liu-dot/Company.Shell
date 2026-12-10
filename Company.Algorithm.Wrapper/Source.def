@@ -12,3 +12,5 @@ FindEmptyRect        @9
 Crop                 @10
 Save                 @11
 Silk                 @12
+OutImageU8C1         @13
+OutImageU8C3         @14

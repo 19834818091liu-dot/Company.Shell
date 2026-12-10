@@ -212,8 +212,8 @@ namespace Company.Application.Run.Strategies
                 //物料已经达到测量位置，下一步进行元件测值，左边的物料先到达，就控制X Y Z轴把探针移动到左边的物料上面去测量，右边的先到达就移动到右边
                 lock(CanMoveXY)
                 {
-                    var element = CppMethod.FindElement(LeftCamera.ImageU8C1, LeftCamera.ImageU8C3, cppSetting, parameter, prepare.Element1, (int)cameraType);
-                    PhotoManager.ShowImageU8C3(LeftCamera.ImageU8C3, cameraType);
+                    var element = CppMethod.FindElement(camera.ImageU8C1, LeftCamera.ImageU8C3, cppSetting, parameter, prepare.Element1, (int)cameraType);
+                    PhotoManager.ShowImageU8C3(camera.ImageU8C3, cameraType);
                      ControlCard.MoveToZero(AxisType.Z轴);   //Z轴先复位，避免撞轴
                     var cppPoint = CppMethod.FindMove(cppMatrix, element.InnerBox.GetCenter());
                     if (cppPoint.X >= 0 && cppPoint.X <= SystemConfigManager.ControlCardConfig.ControlCardParameter.AxisSoftLimit[AxisType.X轴])
@@ -292,6 +292,7 @@ namespace Company.Application.Run.Strategies
                         process.Abort("元件测量失败");
                         bom.Result = "NG";
                     }
+                    measures.TryAdd(cameraType, sucess);
                     if (cameraType == CameraType.left)
                     {
                         runResult.LeftMeasureResult = bom;

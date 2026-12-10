@@ -50,5 +50,9 @@ namespace Company.Algorithm.Unwrapper
         public static extern int Save( ImageU8C3 jpg_image, string fullname);
         [DllImport(dll, EntryPoint = "#12", CallingConvention = CallingConvention.Cdecl)]
         public static extern int Silk(ImageU8C1 src_image, ImageU8C3 jpg_image, CppSetting setting, CppParameter param, string filename, double threshold, int direction);
+        [DllImport(dll, EntryPoint = "#13", CallingConvention = CallingConvention.Cdecl)]
+        public static extern void OutImageU8C1(ImageU8C1 src_image, string filename, CppRectangle cppRect, int channel = 1);
+        [DllImport(dll, EntryPoint = "#14", CallingConvention = CallingConvention.Cdecl)]
+        public static extern void OutImageU8C3(ImageU8C3 src_image, string filename, CppRectangle cppRect, int channel = 3);
     }
 }

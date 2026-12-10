@@ -1220,3 +1220,49 @@ int Silk(ImageU8C1 src_image, ImageU8C3 jpg_image, CppSetting setting, CppParame
 
 	return cpp_result;
 }
+/// <summary>
+/// 输出单通道图像
+/// </summary>
+/// <param name="src_image"></param>
+/// <param name="filename"></param>
+/// <param name="cppRect"></param>
+/// <param name="channel"></param>
+void OutImageU8C1(const ImageU8C1& src_image,const char* filename,CppRectangle cppRect,int channel = 1)
+{
+	Mat src = ImageU8C1ToMat(src_image);
+	Mat dst;
+	if(cppRect.Width <= src_image.Width &&cppRect.Height <= src_image.Height && cppRect.Width > 0 && cppRect.Height >0)
+	{
+		Rect roi(cppRect.X, cppRect.Y, cppRect.Width, cppRect.Height);
+		dst = src(roi);//裁剪
+	}
+	else
+	{
+
+		dst = src;
+	}
+	imwrite(filename, dst);
+}
+/// <summary>
+/// 输出三通道图像
+/// </summary>
+/// <param name="src_image"></param>
+/// <param name="filename"></param>
+/// <param name="cppRect"></param>
+/// <param name="channel"></param>
+void OutImageU8C3(const ImageU8C3& src_image, const char* filename, CppRectangle cppRect, int channel = 3)
+{
+	Mat src = ImageU8C3ToMat(src_image);
+	Mat dst;
+	if (cppRect.Width <= src_image.Width && cppRect.Height <= src_image.Height && cppRect.Width > 0 && cppRect.Height > 0)
+	{
+		Rect roi(cppRect.X, cppRect.Y, cppRect.Width, cppRect.Height);
+		dst = src(roi);//裁剪
+	}
+	else
+	{
+
+		dst = src;
+	}
+	imwrite(filename, dst);
+}

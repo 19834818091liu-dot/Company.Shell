@@ -46,5 +46,23 @@ namespace Company.Core.Helpers
             string fullname = $"{Environment.CurrentDirectory}\\template\\{filename}.bmp";
             return fullname;
         }
+        /// <summary>
+        /// 保存文件对话框
+        /// </summary>
+        /// <param name="defaultExt"></param>
+        /// <returns></returns>
+        public static string SaveDialog(string defaultExt = "*.bmp")
+        {
+            Microsoft.Win32.SaveFileDialog d = new Microsoft.Win32.SaveFileDialog();
+            d.DefaultExt = defaultExt;
+            d.Filter = $"保存文件({defaultExt})|{defaultExt}|jpg files(*.jpg)|*.jpg|all files(*.*)|(*.*)";
+            bool? result = d.ShowDialog();   //模态化显示 
+            if (result == true)
+            {
+                string filename = d.FileName;
+                return filename;
+            }
+            return string.Empty;
+        }
     }
 }
